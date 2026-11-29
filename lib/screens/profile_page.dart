@@ -14,6 +14,7 @@ import 'freelance_profile_page.dart';
 import 'interests_page.dart';
 import 'mentors_profile_page.dart';
 import 'projects_profile_page.dart';
+import 'profile_settings_page.dart';
 import 'resume_profile_page.dart';
 import 'skills_profile_page.dart';
 
@@ -208,6 +209,15 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  void openProfileSettings() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const ProfileSettingsPage(),
+      ),
+    );
+  }
+
   Widget buildProfileAvatar() {
     final hasPhoto =
         photoPath != null && File(photoPath!).existsSync();
@@ -242,6 +252,7 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ),
             const SizedBox(height: 20),
+
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -284,7 +295,9 @@ class _ProfilePageState extends State<ProfilePage> {
                 ],
               ),
             ),
+
             const SizedBox(height: 25),
+
             const Text(
               'Mening rivojlanishim',
               style: TextStyle(
@@ -360,6 +373,16 @@ class _ProfilePageState extends State<ProfilePage> {
               subtitle: 'Ota-ona va farzand profillari',
               onTap: openFamilyLink,
             ),
+
+            const SizedBox(height: 10),
+
+            _ProfileItem(
+              icon: Icons.settings_rounded,
+              title: 'Profil sozlamalari',
+              subtitle: 'Maxfiylik, til, mavzu va xavfsizlik',
+              onTap: openProfileSettings,
+            ),
+
             const SizedBox(height: 20),
           ],
         ),

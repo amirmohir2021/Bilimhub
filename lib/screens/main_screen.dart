@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../core/localization/app_localizations.dart';
 import 'home_page.dart';
 import 'simple_page.dart';
 import 'profile_page.dart';
@@ -15,72 +16,77 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int selectedIndex = 0;
 
-  late final List<Widget> pages = [
-    const HomePage(),
-    const SimplePage(
-      title: 'Kashfiyot',
-      subtitle: 'Yangi qiziqishlar va imkoniyatlarni kashf et!',
-      icon: Icons.explore_rounded,
-    ),
-    const SimplePage(
-      title: 'Ta’lim',
-      subtitle: 'Bilim olishni bugundan boshlaymiz!',
-      icon: Icons.school_rounded,
-    ),
-    const SimplePage(
-      title: 'Hamjamiyat',
-      subtitle: 'Do‘stlar bilan birgalikda o‘rganamiz!',
-      icon: Icons.groups_rounded,
-    ),
-    const ProfilePage(),
-  ];
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: IndexedStack(
-          index: selectedIndex,
-          children: pages,
-        ),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            selectedIndex = index;
-          });
-        },
-        backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFE5EDFF),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Bosh sahifa',
+    final colors = Theme.of(context).colorScheme;
+
+    return ValueListenableBuilder<String>(
+      valueListenable: AppLocalizations.languageNotifier,
+      builder: (context, language, child) {
+        final pages = [
+          const HomePage(),
+          const SimplePage(
+            titleKey: 'discover',
+            subtitleKey: 'discover_subtitle',
+            icon: Icons.explore_rounded,
           ),
-          NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore_rounded),
-            label: 'Kashfiyot',
+          const SimplePage(
+            titleKey: 'education',
+            subtitleKey: 'education_subtitle',
+            icon: Icons.school_rounded,
           ),
-          NavigationDestination(
-            icon: Icon(Icons.school_outlined),
-            selectedIcon: Icon(Icons.school_rounded),
-            label: 'Ta’lim',
+          const SimplePage(
+            titleKey: 'community',
+            subtitleKey: 'community_subtitle',
+            icon: Icons.groups_rounded,
           ),
-          NavigationDestination(
-            icon: Icon(Icons.groups_outlined),
-            selectedIcon: Icon(Icons.groups_rounded),
-            label: 'Hamjamiyat',
+          const ProfilePage(),
+        ];
+
+        return Scaffold(
+          body: IndexedStack(
+            index: selectedIndex,
+            children: pages,
           ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: 'Profil',
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: selectedIndex,
+            onDestinationSelected: (index) {
+              setState(() {
+                selectedIndex = index;
+              });
+            },
+            backgroundColor: colors.surface,
+            indicatorColor: colors.secondaryContainer,
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.home_outlined),
+                selectedIcon: const Icon(Icons.home_rounded),
+                label: AppLocalizations.text('home'),
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.explore_outlined),
+                selectedIcon: const Icon(Icons.explore_rounded),
+                label: AppLocalizations.text('discover'),
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.school_outlined),
+                selectedIcon: const Icon(Icons.school_rounded),
+                label: AppLocalizations.text('education'),
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.groups_outlined),
+                selectedIcon: const Icon(Icons.groups_rounded),
+                label: AppLocalizations.text('community'),
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.person_outline_rounded),
+                selectedIcon: const Icon(Icons.person_rounded),
+                label: AppLocalizations.text('profile'),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
