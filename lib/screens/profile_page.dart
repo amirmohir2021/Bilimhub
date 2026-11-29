@@ -5,12 +5,17 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'achievements_profile_page.dart';
+import 'centers_profile_page.dart';
 import 'edit_profile_page.dart';
 import 'education_profile_page.dart';
+import 'experience_profile_page.dart';
 import 'family_link_page.dart';
+import 'freelance_profile_page.dart';
 import 'interests_page.dart';
-import 'skills_profile_page.dart';
+import 'mentors_profile_page.dart';
 import 'projects_profile_page.dart';
+import 'resume_profile_page.dart';
+import 'skills_profile_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -158,6 +163,51 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  void openMentors() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const MentorsProfilePage(),
+      ),
+    );
+  }
+
+  void openCenters() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const CentersProfilePage(),
+      ),
+    );
+  }
+
+  void openExperience() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const ExperienceProfilePage(),
+      ),
+    );
+  }
+
+  void openFreelance() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const FreelanceProfilePage(),
+      ),
+    );
+  }
+
+  void openResume() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const ResumeProfilePage(),
+      ),
+    );
+  }
+
   Widget buildProfileAvatar() {
     final hasPhoto =
         photoPath != null && File(photoPath!).existsSync();
@@ -243,6 +293,7 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ),
             const SizedBox(height: 12),
+
             _ProfileItem(
               icon: Icons.explore_rounded,
               title: 'Qiziqishlarim',
@@ -270,24 +321,44 @@ class _ProfilePageState extends State<ProfilePage> {
             _ProfileItem(
               icon: Icons.emoji_events_rounded,
               title: 'Yutuqlarim va sertifikatlar',
-              subtitle: 'Diplomlar, sertifikatlar va erishilgan natijalar',
+              subtitle: 'Diplomlar, sertifikatlar va natijalar',
               onTap: openAchievements,
             ),
-            const _ProfileItem(
+            _ProfileItem(
+              icon: Icons.people_alt_outlined,
+              title: 'Mentorlarim va tavsiyalar',
+              subtitle: 'Mentorlar, baholar va tavsiyanomalar',
+              onTap: openMentors,
+            ),
+            _ProfileItem(
+              icon: Icons.apartment_rounded,
+              title: 'O‘quv markazlarim',
+              subtitle: 'Kurslar, davomat va markaz natijalari',
+              onTap: openCenters,
+            ),
+            _ProfileItem(
               icon: Icons.work_rounded,
               title: 'Ish va amaliyot tajribam',
               subtitle: 'Ish joylari va kasbiy tajriba',
+              onTap: openExperience,
+            ),
+            _ProfileItem(
+              icon: Icons.handshake_outlined,
+              title: 'Freelance va hamkorlik',
+              subtitle: 'Buyurtmalar, hamkorlik va daromadlar',
+              onTap: openFreelance,
+            ),
+            _ProfileItem(
+              icon: Icons.description_rounded,
+              title: 'Mening resume’im',
+              subtitle: 'Shaxsiy portfolio va tavsifnoma',
+              onTap: openResume,
             ),
             _ProfileItem(
               icon: Icons.family_restroom_rounded,
               title: 'Oila bilan bog‘lanish',
               subtitle: 'Ota-ona va farzand profillari',
               onTap: openFamilyLink,
-            ),
-            const _ProfileItem(
-              icon: Icons.description_rounded,
-              title: 'Mening resume’im',
-              subtitle: 'Shaxsiy portfolio va tavsifnoma',
             ),
             const SizedBox(height: 20),
           ],

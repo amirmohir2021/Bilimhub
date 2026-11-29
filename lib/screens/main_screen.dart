@@ -1,9 +1,9 @@
 
 import 'package:flutter/material.dart';
+
 import 'home_page.dart';
 import 'simple_page.dart';
 import 'profile_page.dart';
-
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -15,25 +15,24 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int selectedIndex = 0;
 
-  final List<Widget> pages = const [
-    HomePage(),
-    SimplePage(
+  late final List<Widget> pages = [
+    const HomePage(),
+    const SimplePage(
       title: 'Kashfiyot',
       subtitle: 'Yangi qiziqishlar va imkoniyatlarni kashf et!',
       icon: Icons.explore_rounded,
     ),
-    SimplePage(
+    const SimplePage(
       title: 'Ta’lim',
       subtitle: 'Bilim olishni bugundan boshlaymiz!',
       icon: Icons.school_rounded,
     ),
-    SimplePage(
+    const SimplePage(
       title: 'Hamjamiyat',
       subtitle: 'Do‘stlar bilan birgalikda o‘rganamiz!',
       icon: Icons.groups_rounded,
     ),
-  ProfilePage(),
-
+    const ProfilePage(),
   ];
 
   @override
