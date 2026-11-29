@@ -4,11 +4,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'achievements_profile_page.dart';
 import 'edit_profile_page.dart';
 import 'education_profile_page.dart';
 import 'family_link_page.dart';
 import 'interests_page.dart';
 import 'skills_profile_page.dart';
+import 'projects_profile_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -138,6 +140,24 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  void openAchievements() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const AchievementsProfilePage(),
+      ),
+    );
+  }
+
+  void openProjects() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const ProjectsProfilePage(),
+      ),
+    );
+  }
+
   Widget buildProfileAvatar() {
     final hasPhoto =
         photoPath != null && File(photoPath!).existsSync();
@@ -241,10 +261,17 @@ class _ProfilePageState extends State<ProfilePage> {
               subtitle: 'Bilim va amaliy qobiliyatlar',
               onTap: openSkills,
             ),
-            const _ProfileItem(
+            _ProfileItem(
+              icon: Icons.folder_special_outlined,
+              title: 'Loyihalarim',
+              subtitle: 'Shaxsiy va jamoaviy loyihalarim',
+              onTap: openProjects,
+            ),
+            _ProfileItem(
               icon: Icons.emoji_events_rounded,
-              title: 'Yutuqlarim',
-              subtitle: 'Sertifikatlar va erishilgan natijalar',
+              title: 'Yutuqlarim va sertifikatlar',
+              subtitle: 'Diplomlar, sertifikatlar va erishilgan natijalar',
+              onTap: openAchievements,
             ),
             const _ProfileItem(
               icon: Icons.work_rounded,
