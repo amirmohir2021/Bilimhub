@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'edit_profile_page.dart';
+import 'education_profile_page.dart';
 import 'family_link_page.dart';
 import 'interests_page.dart';
+import 'skills_profile_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -118,6 +120,24 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  void openEducation() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const EducationProfilePage(),
+      ),
+    );
+  }
+
+  void openSkills() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const SkillsProfilePage(),
+      ),
+    );
+  }
+
   Widget buildProfileAvatar() {
     final hasPhoto =
         photoPath != null && File(photoPath!).existsSync();
@@ -151,9 +171,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 20),
-
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -163,9 +181,7 @@ class _ProfilePageState extends State<ProfilePage> {
               child: Column(
                 children: [
                   buildProfileAvatar(),
-
                   const SizedBox(height: 12),
-
                   Text(
                     fullName,
                     style: const TextStyle(
@@ -173,19 +189,15 @@ class _ProfilePageState extends State<ProfilePage> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-
                   const SizedBox(height: 5),
-
                   Text(
                     educationLevel,
                     style: const TextStyle(color: Colors.grey),
                   ),
-
                   if (birthDate.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Text('Tug‘ilgan sana: $birthDate'),
                   ],
-
                   if (about.isNotEmpty) ...[
                     const SizedBox(height: 10),
                     Text(
@@ -193,9 +205,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       textAlign: TextAlign.center,
                     ),
                   ],
-
                   const SizedBox(height: 18),
-
                   OutlinedButton.icon(
                     onPressed: openEditProfile,
                     icon: const Icon(Icons.edit_outlined),
@@ -204,9 +214,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 ],
               ),
             ),
-
             const SizedBox(height: 25),
-
             const Text(
               'Mening rivojlanishim',
               style: TextStyle(
@@ -214,53 +222,46 @@ class _ProfilePageState extends State<ProfilePage> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 12),
-
             _ProfileItem(
               icon: Icons.explore_rounded,
               title: 'Qiziqishlarim',
               subtitle: 'Men yoqtirgan yo‘nalishlar va mavzular',
               onTap: openInterests,
             ),
-
-            const _ProfileItem(
+            _ProfileItem(
               icon: Icons.school_rounded,
               title: 'Ta’lim va bilimlarim',
               subtitle: 'Kurslar va o‘zlashtirilgan bilimlar',
+              onTap: openEducation,
             ),
-
-            const _ProfileItem(
+            _ProfileItem(
               icon: Icons.psychology_rounded,
               title: 'Ko‘nikmalarim',
               subtitle: 'Bilim va amaliy qobiliyatlar',
+              onTap: openSkills,
             ),
-
             const _ProfileItem(
               icon: Icons.emoji_events_rounded,
               title: 'Yutuqlarim',
               subtitle: 'Sertifikatlar va erishilgan natijalar',
             ),
-
             const _ProfileItem(
               icon: Icons.work_rounded,
               title: 'Ish va amaliyot tajribam',
               subtitle: 'Ish joylari va kasbiy tajriba',
             ),
-
             _ProfileItem(
               icon: Icons.family_restroom_rounded,
               title: 'Oila bilan bog‘lanish',
               subtitle: 'Ota-ona va farzand profillari',
               onTap: openFamilyLink,
             ),
-
             const _ProfileItem(
               icon: Icons.description_rounded,
               title: 'Mening resume’im',
               subtitle: 'Shaxsiy portfolio va tavsifnoma',
             ),
-
             const SizedBox(height: 20),
           ],
         ),
