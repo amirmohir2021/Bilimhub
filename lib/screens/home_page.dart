@@ -1,13 +1,39 @@
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/localization/app_localizations.dart';
 import '../widgets/section_header.dart';
 import '../widgets/category_card.dart';
 import '../widgets/course_card.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  String studentName = 'Azizbek';
+
+  @override
+  void initState() {
+    super.initState();
+    loadStudentName();
+  }
+
+  Future<void> loadStudentName() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final name = prefs.getString('name') ?? 'Azizbek';
+
+    if (!mounted) return;
+
+    setState(() {
+      studentName = name.trim().isEmpty ? 'Azizbek' : name;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,9 +83,9 @@ class HomePage extends StatelessWidget {
 
               const SizedBox(height: 28),
 
-              // Salomlashuv
+              // Shaxsiy salomlashuv
               Text(
-                AppLocalizations.text('hello'),
+                '${AppLocalizations.text('hello')} $studentName',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -93,7 +119,7 @@ class HomePage extends StatelessWidget {
 
               const SizedBox(height: 24),
 
-              // Banner
+              // O'rganishga undovchi banner
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(22),
