@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../core/localization/app_localizations.dart';
 import 'home_page.dart';
+import 'discover_page.dart';
 import 'simple_page.dart';
 import 'profile_page.dart';
 
@@ -25,11 +26,7 @@ class _MainScreenState extends State<MainScreen> {
       builder: (context, language, child) {
         final pages = [
           const HomePage(),
-          const SimplePage(
-            titleKey: 'discover',
-            subtitleKey: 'discover_subtitle',
-            icon: Icons.explore_rounded,
-          ),
+          const DiscoverPage(),
           const SimplePage(
             titleKey: 'education',
             subtitleKey: 'education_subtitle',
