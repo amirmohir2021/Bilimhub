@@ -15,100 +15,579 @@ class _DiscoverPageState extends State<DiscoverPage> {
   final TextEditingController _searchController = TextEditingController();
 
   String _selectedCategory = 'all';
+
   final Set<String> _savedTopics = {};
+  final Set<String> _interestCategories = {};
+  final Set<String> _interestTopics = {};
+
+  String _customInterest = '';
+
+
+  String get _language {
+    final language = AppLocalizations.language;
+
+    if (language == 'Русский') return 'ru';
+    if (language == 'English') return 'en';
+
+    return 'uz';
+  }
+
+  String tr(String uz, String ru, String en) {
+    if (_language == 'ru') return ru;
+    if (_language == 'en') return en;
+    return uz;
+  }
 
   final List<Map<String, dynamic>> _items = [
     {
-      'title': 'Dasturlashni boshlaymiz',
-      'subtitle': 'O‘z dasturingni yaratishga ilk qadam',
+      'id': 'python',
+      'saveKey': 'Dasturlashni boshlaymiz',
       'category': 'it',
+      'title': {
+        'uz': 'Dasturlashni boshlaymiz',
+        'ru': 'Начинаем программировать',
+        'en': 'Start programming',
+      },
+      'subtitle': {
+        'uz': 'Python va dasturlash asoslarini o‘rgan',
+        'ru': 'Изучай Python и основы программирования',
+        'en': 'Learn Python and programming basics',
+      },
+      'tag': {
+        'uz': 'Yangi boshlovchilar',
+        'ru': 'Для начинающих',
+        'en': 'For beginners',
+      },
+      'keywords': [
+        'Dasturlash va IT',
+        'Python',
+        'Flutter',
+        'Web dasturlash',
+        'Sun’iy intellekt',
+        'Kiberxavfsizlik',
+        'O‘yin yaratish',
+      ],
       'icon': Icons.code_rounded,
-      'color': Color(0xFF3468F5),
-      'tag': 'Yangi boshlovchilar',
+      'color': const Color(0xFF3468F5),
     },
     {
-      'title': 'Robototexnika olami',
-      'subtitle': 'Robotlar qanday ishlashini o‘rgan',
-      'category': 'robotics',
+      'id': 'robotics',
+      'saveKey': 'Robototexnika olami',
+      'category': 'it',
+      'title': {
+        'uz': 'Robototexnika olami',
+        'ru': 'Мир робототехники',
+        'en': 'World of robotics',
+      },
+      'subtitle': {
+        'uz': 'Robotlar va aqlli qurilmalar qanday ishlashini o‘rgan',
+        'ru': 'Узнай, как работают роботы и умные устройства',
+        'en': 'Discover how robots and smart devices work',
+      },
+      'tag': {
+        'uz': 'Texnologiya',
+        'ru': 'Технологии',
+        'en': 'Technology',
+      },
+      'keywords': [
+        'Dasturlash va IT',
+        'Robototexnika',
+        'Muhandislik va texnika',
+        'Elektronika',
+        'Avtomatlashtirish',
+        'Ixtirochilik',
+      ],
       'icon': Icons.smart_toy_rounded,
-      'color': Color(0xFF8B5CF6),
-      'tag': 'Texnologiya',
+      'color': const Color(0xFF8B5CF6),
     },
     {
-      'title': 'Matematik jumboqlar',
-      'subtitle': 'Mantiqiy fikrlashni rivojlantir',
+      'id': 'math',
+      'saveKey': 'Matematik jumboqlar',
       'category': 'math',
+      'title': {
+        'uz': 'Matematik jumboqlar',
+        'ru': 'Математические загадки',
+        'en': 'Math puzzles',
+      },
+      'subtitle': {
+        'uz': 'Mantiqiy fikrlash va hisoblash qobiliyatini rivojlantir',
+        'ru': 'Развивай логику и навыки вычисления',
+        'en': 'Develop logical thinking and calculation skills',
+      },
+      'tag': {
+        'uz': 'Mantiq',
+        'ru': 'Логика',
+        'en': 'Logic',
+      },
+      'keywords': [
+        'Matematika va mantiq',
+        'Algebra',
+        'Geometriya',
+        'Mantiqiy masalalar',
+        'Olimpiadalar',
+        'Statistika',
+        'Moliyaviy savodxonlik',
+      ],
       'icon': Icons.calculate_rounded,
-      'color': Color(0xFF0D9488),
-      'tag': 'Mantiq',
+      'color': const Color(0xFF0D9488),
     },
     {
-      'title': 'Tabiat sirlarini o‘rgan',
-      'subtitle': 'Atrofimizdagi dunyoni kashf et',
+      'id': 'science',
+      'saveKey': 'Tabiat sirlarini o‘rgan',
       'category': 'science',
-      'icon': Icons.eco_rounded,
-      'color': Color(0xFF16A34A),
-      'tag': 'Fan va tabiat',
+      'title': {
+        'uz': 'Tabiat sirlarini o‘rgan',
+        'ru': 'Открой тайны природы',
+        'en': 'Discover nature',
+      },
+      'subtitle': {
+        'uz': 'Fizika, kimyo va biologiya olamiga sayohat qil',
+        'ru': 'Путешествуй в мир физики, химии и биологии',
+        'en': 'Explore physics, chemistry and biology',
+      },
+      'tag': {
+        'uz': 'Fan va tadqiqot',
+        'ru': 'Наука и исследования',
+        'en': 'Science and research',
+      },
+      'keywords': [
+        'Fan va tadqiqot',
+        'Fizika',
+        'Kimyo',
+        'Biologiya',
+        'Astronomiya',
+        'Ekologiya',
+        'Tajriba va tadqiqotlar',
+      ],
+      'icon': Icons.science_rounded,
+      'color': const Color(0xFF16A34A),
     },
     {
-      'title': 'Ijodiy dizayn',
-      'subtitle': 'Tasavvuringni ijod orqali namoyon et',
+      'id': 'art',
+      'saveKey': 'Ijodiy dizayn',
       'category': 'art',
+      'title': {
+        'uz': 'Ijodiy dizayn',
+        'ru': 'Творческий дизайн',
+        'en': 'Creative design',
+      },
+      'subtitle': {
+        'uz': 'Tasavvuringni rasm, dizayn va animatsiya orqali namoyon et',
+        'ru': 'Выражай себя через рисунок, дизайн и анимацию',
+        'en': 'Express yourself through drawing, design and animation',
+      },
+      'tag': {
+        'uz': 'Ijodkorlik',
+        'ru': 'Творчество',
+        'en': 'Creativity',
+      },
+      'keywords': [
+        'San’at va dizayn',
+        'Rasm chizish',
+        'Grafik dizayn',
+        'UI/UX dizayn',
+        '3D modellashtirish',
+        'Animatsiya',
+        'Fotografiya',
+      ],
       'icon': Icons.palette_rounded,
-      'color': Color(0xFFEC4899),
-      'tag': 'Ijodkorlik',
+      'color': const Color(0xFFEC4899),
     },
     {
-      'title': 'Sport va salomatlik',
-      'subtitle': 'Faol hayot va foydali odatlar',
-      'category': 'sport',
-      'icon': Icons.sports_soccer_rounded,
-      'color': Color(0xFFF59E0B),
-      'tag': 'Faollik',
+      'id': 'music',
+      'saveKey': 'Musiqa va ijod',
+      'category': 'music',
+      'title': {
+        'uz': 'Musiqa va ijod',
+        'ru': 'Музыка и творчество',
+        'en': 'Music and creativity',
+      },
+      'subtitle': {
+        'uz': 'Musiqa, raqs va sahna san’atini kashf et',
+        'ru': 'Открой для себя музыку, танцы и сценическое искусство',
+        'en': 'Explore music, dance and performing arts',
+      },
+      'tag': {
+        'uz': 'Ijod',
+        'ru': 'Творчество',
+        'en': 'Creative arts',
+      },
+      'keywords': [
+        'Musiqa va ijod',
+        'Qo‘shiq aytish',
+        'Musiqa asboblari',
+        'Musiqa yaratish',
+        'Raqs',
+        'Teatr',
+        'Aktyorlik',
+        'Ijodiy yozuv',
+      ],
+      'icon': Icons.music_note_rounded,
+      'color': const Color(0xFFDB2777),
     },
     {
-      'title': 'Kitoblar olami',
-      'subtitle': 'Yangi hikoyalar va bilimlar',
-      'category': 'books',
+      'id': 'language',
+      'saveKey': 'Til va adabiyot',
+      'category': 'language',
+      'title': {
+        'uz': 'Til va adabiyot',
+        'ru': 'Языки и литература',
+        'en': 'Languages and literature',
+      },
+      'subtitle': {
+        'uz': 'Yangi tillar, hikoyalar va adabiyot olamini o‘rgan',
+        'ru': 'Изучай новые языки, рассказы и литературу',
+        'en': 'Explore new languages, stories and literature',
+      },
+      'tag': {
+        'uz': 'Bilim va mutolaa',
+        'ru': 'Знания и чтение',
+        'en': 'Learning and reading',
+      },
+      'keywords': [
+        'Til va adabiyot',
+        'O‘zbek tili',
+        'Ingliz tili',
+        'Rus tili',
+        'Boshqa tillar',
+        'Kitob o‘qish',
+        'She’riyat',
+        'Hikoya yozish',
+      ],
       'icon': Icons.menu_book_rounded,
-      'color': Color(0xFFEA580C),
-      'tag': 'Mutolaa',
+      'color': const Color(0xFFEA580C),
+    },
+    {
+      'id': 'sport',
+      'saveKey': 'Sport va salomatlik',
+      'category': 'sport',
+      'title': {
+        'uz': 'Sport va salomatlik',
+        'ru': 'Спорт и здоровье',
+        'en': 'Sport and health',
+      },
+      'subtitle': {
+        'uz': 'Faol hayot, sport va foydali odatlarni o‘rgan',
+        'ru': 'Изучай активный образ жизни, спорт и полезные привычки',
+        'en': 'Explore active living, sports and healthy habits',
+      },
+      'tag': {
+        'uz': 'Faollik',
+        'ru': 'Активность',
+        'en': 'Activity',
+      },
+      'keywords': [
+        'Sport va salomatlik',
+        'Futbol',
+        'Shaxmat',
+        'Suzish',
+        'Kurash',
+        'Gimnastika',
+        'Yugurish',
+        'Sog‘lom turmush',
+      ],
+      'icon': Icons.sports_soccer_rounded,
+      'color': const Color(0xFFF59E0B),
+    },
+    {
+      'id': 'engineering',
+      'saveKey': 'Muhandislik va texnika',
+      'category': 'engineering',
+      'title': {
+        'uz': 'Muhandislik va texnika',
+        'ru': 'Инженерия и техника',
+        'en': 'Engineering and technology',
+      },
+      'subtitle': {
+        'uz': 'Qurilmalar, mexanizmlar va yangi ixtirolarni o‘rgan',
+        'ru': 'Изучай устройства, механизмы и новые изобретения',
+        'en': 'Explore devices, mechanisms and inventions',
+      },
+      'tag': {
+        'uz': 'Ixtirochilik',
+        'ru': 'Изобретательство',
+        'en': 'Invention',
+      },
+      'keywords': [
+        'Muhandislik va texnika',
+        'Elektronika',
+        'Mexanika',
+        'Qurilish',
+        '3D loyihalash',
+        'Avtomatlashtirish',
+        'Ixtirochilik',
+      ],
+      'icon': Icons.precision_manufacturing_rounded,
+      'color': const Color(0xFF6366F1),
+    },
+    {
+      'id': 'business',
+      'saveKey': 'Biznes va tadbirkorlik',
+      'category': 'business',
+      'title': {
+        'uz': 'Biznes va tadbirkorlik',
+        'ru': 'Бизнес и предпринимательство',
+        'en': 'Business and entrepreneurship',
+      },
+      'subtitle': {
+        'uz': 'G‘oya yaratish, rejalashtirish va moliyaviy bilimlarni o‘rgan',
+        'ru': 'Изучай идеи, планирование и финансовую грамотность',
+        'en': 'Explore ideas, planning and financial literacy',
+      },
+      'tag': {
+        'uz': 'Kelajak ko‘nikmalari',
+        'ru': 'Навыки будущего',
+        'en': 'Future skills',
+      },
+      'keywords': [
+        'Biznes va tadbirkorlik',
+        'Biznes g‘oyalar',
+        'Marketing',
+        'Boshqaruv',
+        'Moliya',
+        'Savdo',
+        'Loyiha boshqaruvi',
+      ],
+      'icon': Icons.business_center_rounded,
+      'color': const Color(0xFF0891B2),
+    },
+    {
+      'id': 'nature',
+      'saveKey': 'Tabiat va hayvonot',
+      'category': 'nature',
+      'title': {
+        'uz': 'Tabiat va hayvonot',
+        'ru': 'Природа и животный мир',
+        'en': 'Nature and wildlife',
+      },
+      'subtitle': {
+        'uz': 'O‘simliklar, hayvonlar va sayyoramiz haqida bilib ol',
+        'ru': 'Узнавай о растениях, животных и нашей планете',
+        'en': 'Learn about plants, animals and our planet',
+      },
+      'tag': {
+        'uz': 'Tabiat',
+        'ru': 'Природа',
+        'en': 'Nature',
+      },
+      'keywords': [
+        'Tabiat va hayvonot',
+        'O‘simliklar',
+        'Hayvonlar',
+        'Tabiatni asrash',
+        'Geografiya',
+        'Sayohat',
+        'Qishloq xo‘jaligi',
+      ],
+      'icon': Icons.nature_rounded,
+      'color': const Color(0xFF16A34A),
+    },
+    {
+      'id': 'society',
+      'saveKey': 'Jamiyat va inson',
+      'category': 'society',
+      'title': {
+        'uz': 'Jamiyat va inson',
+        'ru': 'Общество и человек',
+        'en': 'Society and people',
+      },
+      'subtitle': {
+        'uz': 'Tarix, muloqot va jamoada ishlash ko‘nikmalarini rivojlantir',
+        'ru': 'Развивай знания истории, общения и командной работы',
+        'en': 'Develop history, communication and teamwork skills',
+      },
+      'tag': {
+        'uz': 'Insoniy ko‘nikmalar',
+        'ru': 'Личные навыки',
+        'en': 'People skills',
+      },
+      'keywords': [
+        'Jamiyat va inson',
+        'Psixologiya',
+        'Tarix',
+        'Huquq',
+        'Yetakchilik',
+        'Muloqot',
+        'Jamoaviy ish',
+        'Ko‘ngillilik',
+      ],
+      'icon': Icons.people_alt_rounded,
+      'color': const Color(0xFF7C3AED),
+    },
+    {
+      'id': 'life',
+      'saveKey': 'Hayotiy ko‘nikmalar',
+      'category': 'life',
+      'title': {
+        'uz': 'Hayotiy ko‘nikmalar',
+        'ru': 'Жизненные навыки',
+        'en': 'Life skills',
+      },
+      'subtitle': {
+        'uz': 'Kundalik hayotda kerak bo‘ladigan foydali ko‘nikmalarni o‘rgan',
+        'ru': 'Изучай полезные навыки для повседневной жизни',
+        'en': 'Learn useful skills for everyday life',
+      },
+      'tag': {
+        'uz': 'Amaliy bilim',
+        'ru': 'Практические знания',
+        'en': 'Practical skills',
+      },
+      'keywords': [
+        'Hayotiy ko‘nikmalar',
+        'Pazandachilik',
+        'Tikuvchilik',
+        'Uy ishlari',
+        'Vaqtni boshqarish',
+        'Birinchi yordam',
+        'Kundalik ko‘nikmalar',
+      ],
+      'icon': Icons.lightbulb_rounded,
+      'color': const Color(0xFFCA8A04),
     },
   ];
 
-  String get _language => AppLocalizations.language;
+  final List<Map<String, String>> _categories = [
+    {'id': 'all', 'uz': 'Barchasi', 'ru': 'Все', 'en': 'All'},
+    {'id': 'it', 'uz': 'IT', 'ru': 'IT', 'en': 'IT'},
+    {'id': 'math', 'uz': 'Matematika', 'ru': 'Математика', 'en': 'Math'},
+    {'id': 'science', 'uz': 'Fan', 'ru': 'Наука', 'en': 'Science'},
+    {'id': 'art', 'uz': 'San’at', 'ru': 'Искусство', 'en': 'Art'},
+    {'id': 'music', 'uz': 'Musiqa', 'ru': 'Музыка', 'en': 'Music'},
+    {'id': 'language', 'uz': 'Tillar', 'ru': 'Языки', 'en': 'Languages'},
+    {'id': 'sport', 'uz': 'Sport', 'ru': 'Спорт', 'en': 'Sport'},
+    {
+      'id': 'engineering',
+      'uz': 'Muhandislik',
+      'ru': 'Инженерия',
+      'en': 'Engineering',
+    },
+    {'id': 'business', 'uz': 'Biznes', 'ru': 'Бизнес', 'en': 'Business'},
+    {'id': 'nature', 'uz': 'Tabiat', 'ru': 'Природа', 'en': 'Nature'},
+    {'id': 'society', 'uz': 'Jamiyat', 'ru': 'Общество', 'en': 'Society'},
+    {'id': 'life', 'uz': 'Hayotiy', 'ru': 'Жизнь', 'en': 'Life skills'},
+  ];
 
-  String tr(String uz, String ru, String en) {
-    if (_language == 'Русский') return ru;
-    if (_language == 'English') return en;
-    return uz;
+  String _text(Map<String, dynamic> item, String field) {
+    final values = item[field] as Map<String, String>;
+    return values[_language] ?? values['uz']!;
+  }
+
+  String _normalize(String value) {
+    return value.toLowerCase().trim();
   }
 
   @override
   void initState() {
     super.initState();
-    _loadSavedTopics();
+    _loadData();
   }
 
-  Future<void> _loadSavedTopics() async {
+  Future<void> _loadData() async {
     final prefs = await SharedPreferences.getInstance();
+
     if (!mounted) return;
 
     setState(() {
       _savedTopics.addAll(
         prefs.getStringList('discoveredTopics') ?? [],
       );
-    });
+
+      _interestCategories.addAll(
+        prefs.getStringList('interestCategories') ?? [],
+      );
+
+      _interestTopics.addAll(
+        prefs.getStringList('interestTopics') ?? [],
+      );
+
+      _customInterest = prefs.getString('customInterest') ?? '';
+
+      });
   }
 
-  Future<void> _toggleSaved(String title) async {
+  int _recommendationScore(Map<String, dynamic> item) {
+    int score = 0;
+
+    final categoryNames = item['keywords'] as List<String>;
+    final selectedCategory = item['category'] as String;
+
+    if (_interestCategories.contains(selectedCategory)) {
+      score += 3;
+    }
+
+    for (final interest in _interestCategories) {
+      if (categoryNames.any(
+            (keyword) => _normalize(keyword) == _normalize(interest),
+      )) {
+        score += 2;
+      }
+    }
+
+    for (final topic in _interestTopics) {
+      if (categoryNames.any(
+            (keyword) => _normalize(keyword) == _normalize(topic),
+      )) {
+        score += 5;
+      }
+    }
+
+    if (_customInterest.trim().isNotEmpty) {
+      final custom = _normalize(_customInterest);
+
+      if (categoryNames.any(
+            (keyword) => _normalize(keyword).contains(custom) ||
+            custom.contains(_normalize(keyword)),
+      )) {
+        score += 3;
+      }
+    }
+
+    return score;
+  }
+
+  List<Map<String, dynamic>> get _filteredItems {
+    final query = _normalize(_searchController.text);
+
+    final result = _items.where((item) {
+      final matchesCategory = _selectedCategory == 'all' ||
+          item['category'] == _selectedCategory;
+
+      final searchableText = [
+        _text(item, 'title'),
+        _text(item, 'subtitle'),
+        _text(item, 'tag'),
+        ...item['keywords'] as List<String>,
+      ].join(' ').toLowerCase();
+
+      final matchesSearch =
+          query.isEmpty || searchableText.contains(query);
+
+      return matchesCategory && matchesSearch;
+    }).toList();
+
+    result.sort((a, b) {
+      return _recommendationScore(b).compareTo(
+        _recommendationScore(a),
+      );
+    });
+
+    return result;
+  }
+
+  bool _isSaved(Map<String, dynamic> item) {
+    return _savedTopics.contains(item['saveKey']);
+  }
+
+  Future<void> _toggleSaved(Map<String, dynamic> item) async {
     final prefs = await SharedPreferences.getInstance();
+    final key = item['saveKey'] as String;
 
     setState(() {
-      if (_savedTopics.contains(title)) {
-        _savedTopics.remove(title);
+      if (_savedTopics.contains(key)) {
+        _savedTopics.remove(key);
       } else {
-        _savedTopics.add(title);
+        _savedTopics.add(key);
       }
     });
 
@@ -118,37 +597,22 @@ class _DiscoverPageState extends State<DiscoverPage> {
     );
   }
 
-  List<Map<String, dynamic>> get _filteredItems {
-    final query = _searchController.text.trim().toLowerCase();
-
-    return _items.where((item) {
-      final matchesCategory = _selectedCategory == 'all' ||
-          item['category'] == _selectedCategory;
-
-      final matchesSearch =
-          item['title'].toString().toLowerCase().contains(query) ||
-              item['subtitle'].toString().toLowerCase().contains(query);
-
-      return matchesCategory && matchesSearch;
-    }).toList();
-  }
-
   void _showDetails(Map<String, dynamic> item) {
-    final title = item['title'] as String;
     final color = item['color'] as Color;
-    final isSaved = _savedTopics.contains(title);
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(26),
+        ),
       ),
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (context, refreshSheet) {
-            final saved = _savedTopics.contains(title);
+            final saved = _isSaved(item);
 
             return Padding(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 30),
@@ -182,14 +646,15 @@ class _DiscoverPageState extends State<DiscoverPage> {
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    title,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    _text(item, 'title'),
+                    style: Theme.of(context)
+                        .textTheme
+                        .headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    item['subtitle'] as String,
+                    _text(item, 'subtitle'),
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
                   const SizedBox(height: 14),
@@ -206,32 +671,25 @@ class _DiscoverPageState extends State<DiscoverPage> {
                     width: double.infinity,
                     child: FilledButton.icon(
                       onPressed: () async {
-                        await _toggleSaved(title);
+                        await _toggleSaved(item);
                         refreshSheet(() {});
                       },
                       icon: Icon(
-                        saved ? Icons.bookmark : Icons.bookmark_add_outlined,
+                        saved
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_add_outlined,
                       ),
                       label: Text(
                         saved
                             ? tr('Saqlangan', 'Сохранено', 'Saved')
                             : tr(
                           'Qiziqishlarimga qo‘shish',
-                          'Добавить в интересы',
-                          'Add to my interests',
+                          'Добавить в сохранённое',
+                          'Add to saved topics',
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  if (isSaved && !saved)
-                    Text(
-                      tr(
-                        'Mavzu saqlanganlar ro‘yxatidan olib tashlandi.',
-                        'Тема удалена из сохранённых.',
-                        'Topic removed from saved items.',
-                      ),
-                    ),
                 ],
               ),
             );
@@ -252,41 +710,6 @@ class _DiscoverPageState extends State<DiscoverPage> {
     final colors = Theme.of(context).colorScheme;
     final items = _filteredItems;
 
-    final categories = [
-      {
-        'id': 'all',
-        'name': tr('Barchasi', 'Все', 'All'),
-      },
-      {
-        'id': 'it',
-        'name': tr('IT', 'IT', 'IT'),
-      },
-      {
-        'id': 'robotics',
-        'name': tr('Robototexnika', 'Робототехника', 'Robotics'),
-      },
-      {
-        'id': 'math',
-        'name': tr('Matematika', 'Математика', 'Math'),
-      },
-      {
-        'id': 'science',
-        'name': tr('Fan', 'Наука', 'Science'),
-      },
-      {
-        'id': 'art',
-        'name': tr('San’at', 'Искусство', 'Art'),
-      },
-      {
-        'id': 'sport',
-        'name': tr('Sport', 'Спорт', 'Sport'),
-      },
-      {
-        'id': 'books',
-        'name': tr('Kitoblar', 'Книги', 'Books'),
-      },
-    ];
-
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -305,7 +728,10 @@ class _DiscoverPageState extends State<DiscoverPage> {
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF3468F5), Color(0xFF7048E8)],
+                  colors: [
+                    Color(0xFF3468F5),
+                    Color(0xFF7048E8),
+                  ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -388,15 +814,15 @@ class _DiscoverPageState extends State<DiscoverPage> {
               height: 42,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: categories.length,
+                itemCount: _categories.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
-                  final category = categories[index];
+                  final category = _categories[index];
                   final id = category['id']!;
                   final selected = _selectedCategory == id;
 
                   return ChoiceChip(
-                    label: Text(category['name']!),
+                    label: Text(category[_language]!),
                     selected: selected,
                     onSelected: (_) {
                       setState(() {
@@ -431,7 +857,24 @@ class _DiscoverPageState extends State<DiscoverPage> {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 6),
+            if (_interestCategories.isNotEmpty ||
+                _interestTopics.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  tr(
+                    'Tavsiyalar tanlagan qiziqishlaring asosida saralandi.',
+                    'Рекомендации отсортированы по выбранным интересам.',
+                    'Recommendations are ranked using your selected interests.',
+                  ),
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            const SizedBox(height: 8),
             if (items.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 36),
@@ -458,8 +901,9 @@ class _DiscoverPageState extends State<DiscoverPage> {
             else
               ...items.map((item) {
                 final color = item['color'] as Color;
-                final title = item['title'] as String;
-                final saved = _savedTopics.contains(title);
+                final title = _text(item, 'title');
+                final saved = _isSaved(item);
+                final recommended = _recommendationScore(item) > 0;
 
                 return Card(
                   color: colors.surface,
@@ -505,7 +949,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
                                 ),
                                 const SizedBox(height: 5),
                                 Text(
-                                  item['subtitle'] as String,
+                                  _text(item, 'subtitle'),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -514,13 +958,32 @@ class _DiscoverPageState extends State<DiscoverPage> {
                                   ),
                                 ),
                                 const SizedBox(height: 7),
-                                Text(
-                                  item['tag'] as String,
-                                  style: TextStyle(
-                                    color: color,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 4,
+                                  children: [
+                                    Text(
+                                      _text(item, 'tag'),
+                                      style: TextStyle(
+                                        color: color,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    if (recommended)
+                                      Text(
+                                        tr(
+                                          'Senga mos',
+                                          'Тебе подходит',
+                                          'For you',
+                                        ),
+                                        style: TextStyle(
+                                          color: colors.primary,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ],
                             ),
@@ -529,7 +992,9 @@ class _DiscoverPageState extends State<DiscoverPage> {
                             saved
                                 ? Icons.bookmark_rounded
                                 : Icons.arrow_forward_ios_rounded,
-                            color: saved ? colors.primary : colors.onSurfaceVariant,
+                            color: saved
+                                ? colors.primary
+                                : colors.onSurfaceVariant,
                             size: 18,
                           ),
                         ],
