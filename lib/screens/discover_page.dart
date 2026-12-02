@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/localization/app_localizations.dart';
 
 import 'discovery_project_page.dart';
+import 'saved_topics_page.dart';
 
 class DiscoverPage extends StatefulWidget {
   const DiscoverPage({super.key});
@@ -507,7 +508,19 @@ class _DiscoverPageState extends State<DiscoverPage> {
 
       });
   }
+  Future<void> _refreshSavedTopics() async {
+    final prefs = await SharedPreferences.getInstance();
 
+    if (!mounted) return;
+
+    setState(() {
+      _savedTopics
+        ..clear()
+        ..addAll(
+          prefs.getStringList('discoveredTopics') ?? [],
+        );
+    });
+  }
   int _recommendationScore(Map<String, dynamic> item) {
     int score = 0;
 
@@ -714,14 +727,38 @@ class _DiscoverPageState extends State<DiscoverPage> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: Text(
-          tr('Kashfiyot', 'Открытия', 'Discover'),
-          style: const TextStyle(fontWeight: FontWeight.bold),
+        appBar: AppBar(
+          title: Text(
+            tr('Kashfiyot', 'Открытия', 'Discover'),
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          elevation: 0,
+          actions: [
+            IconButton(
+              tooltip: tr(
+                'Mening kutubxonam',
+                'Моя библиотека',
+                'My library',
+              ),
+              icon: const Icon(Icons.bookmarks_outlined),
+              onPressed: () async {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => SavedTopicsPage(
+                      items: _items,
+                      language: _language,
+                    ),
+                  ),
+                );
+
+                await _refreshSavedTopics();
+              },
+            ),
+            const SizedBox(width: 8),
+          ],
         ),
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        elevation: 0,
-      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
