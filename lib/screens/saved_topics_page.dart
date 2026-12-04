@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -43,9 +42,7 @@ class _SavedTopicsPageState extends State<SavedTopicsPage> {
     if (!mounted) return;
 
     setState(() {
-      _savedTopics.addAll(
-        prefs.getStringList('discoveredTopics') ?? [],
-      );
+      _savedTopics.addAll(prefs.getStringList('discoveredTopics') ?? []);
       _isLoading = false;
     });
   }
@@ -64,10 +61,7 @@ class _SavedTopicsPageState extends State<SavedTopicsPage> {
       _savedTopics.remove(key);
     });
 
-    await prefs.setStringList(
-      'discoveredTopics',
-      _savedTopics.toList(),
-    );
+    await prefs.setStringList('discoveredTopics', _savedTopics.toList());
 
     if (!mounted) return;
 
@@ -92,9 +86,7 @@ class _SavedTopicsPageState extends State<SavedTopicsPage> {
       isScrollControlled: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(26),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
       builder: (sheetContext) {
         return Padding(
@@ -121,18 +113,12 @@ class _SavedTopicsPageState extends State<SavedTopicsPage> {
                   color: color.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Icon(
-                  item['icon'] as IconData,
-                  color: color,
-                  size: 34,
-                ),
+                child: Icon(item['icon'] as IconData, color: color, size: 34),
               ),
               const SizedBox(height: 20),
               Text(
                 _text(item, 'title'),
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall
+                style: Theme.of(context).textTheme.headlineSmall
                     ?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 10),
@@ -143,10 +129,7 @@ class _SavedTopicsPageState extends State<SavedTopicsPage> {
               const SizedBox(height: 14),
               Text(
                 _text(item, 'tag'),
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(color: color, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 24),
               SizedBox(
@@ -180,11 +163,7 @@ class _SavedTopicsPageState extends State<SavedTopicsPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.bookmark_border_rounded,
-              size: 68,
-              color: color,
-            ),
+            Icon(Icons.bookmark_border_rounded, size: 68, color: color),
             const SizedBox(height: 18),
             Text(
               tr(
@@ -193,10 +172,7 @@ class _SavedTopicsPageState extends State<SavedTopicsPage> {
                 'Your library is empty for now',
               ),
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
@@ -206,10 +182,7 @@ class _SavedTopicsPageState extends State<SavedTopicsPage> {
                 'Save topics you like in Discover. They will appear here.',
               ),
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: color,
-                height: 1.5,
-              ),
+              style: TextStyle(color: color, height: 1.5),
             ),
           ],
         ),
@@ -235,88 +208,75 @@ class _SavedTopicsPageState extends State<SavedTopicsPage> {
             : items.isEmpty
             ? _buildEmptyState(colors.onSurfaceVariant)
             : ListView.builder(
-          padding: const EdgeInsets.all(16),
-          itemCount: items.length,
-          itemBuilder: (context, index) {
-            final item = items[index];
-            final color = item['color'] as Color;
+                padding: const EdgeInsets.all(16),
+                itemCount: items.length,
+                itemBuilder: (context, index) {
+                  final item = items[index];
+                  final color = item['color'] as Color;
 
-            return Card(
-              elevation: 0,
-              margin: const EdgeInsets.only(bottom: 12),
-              color: colors.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
-                side: BorderSide(
-                  color: colors.outlineVariant.withValues(
-                    alpha: 0.5,
-                  ),
-                ),
-              ),
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
-                leading: Container(
-                  width: 50,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: Icon(
-                    item['icon'] as IconData,
-                    color: color,
-                  ),
-                ),
-                title: Text(
-                  _text(item, 'title'),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 5),
-                  child: Text(
-                    _text(item, 'subtitle'),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                trailing: PopupMenuButton<String>(
-                  onSelected: (value) {
-                    if (value == 'remove') {
-                      _removeTopic(item);
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: 'remove',
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.delete_outline_rounded,
-                            color: Colors.red,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            tr(
-                              'O‘chirish',
-                              'Удалить',
-                              'Remove',
+                  return Card(
+                    elevation: 0,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    color: colors.surface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      side: BorderSide(
+                        color: colors.outlineVariant.withValues(alpha: 0.5),
+                      ),
+                    ),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
+                      leading: Container(
+                        width: 50,
+                        height: 50,
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        child: Icon(item['icon'] as IconData, color: color),
+                      ),
+                      title: Text(
+                        _text(item, 'title'),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Padding(
+                        padding: const EdgeInsets.only(top: 5),
+                        child: Text(
+                          _text(item, 'subtitle'),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      trailing: PopupMenuButton<String>(
+                        onSelected: (value) {
+                          if (value == 'remove') {
+                            _removeTopic(item);
+                          }
+                        },
+                        itemBuilder: (context) => [
+                          PopupMenuItem(
+                            value: 'remove',
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.delete_outline_rounded,
+                                  color: Colors.red,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(tr('O‘chirish', 'Удалить', 'Remove')),
+                              ],
                             ),
                           ),
                         ],
                       ),
+                      onTap: () => _showDetails(item),
                     ),
-                  ],
-                ),
-                onTap: () => _showDetails(item),
+                  );
+                },
               ),
-            );
-          },
-        ),
       ),
     );
   }

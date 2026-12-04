@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,11 +19,12 @@ class _DiscoverPageState extends State<DiscoverPage> {
   String _selectedCategory = 'all';
 
   final Set<String> _savedTopics = {};
+  final Set<String> _watchLaterTopics = {};
+  final List<String> _historyTopics = [];
   final Set<String> _interestCategories = {};
   final Set<String> _interestTopics = {};
 
   String _customInterest = '';
-
 
   String get _language {
     final language = AppLocalizations.language;
@@ -87,11 +87,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
         'ru': 'Узнай, как работают роботы и умные устройства',
         'en': 'Discover how robots and smart devices work',
       },
-      'tag': {
-        'uz': 'Texnologiya',
-        'ru': 'Технологии',
-        'en': 'Technology',
-      },
+      'tag': {'uz': 'Texnologiya', 'ru': 'Технологии', 'en': 'Technology'},
       'keywords': [
         'Dasturlash va IT',
         'Robototexnika',
@@ -117,11 +113,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
         'ru': 'Развивай логику и навыки вычисления',
         'en': 'Develop logical thinking and calculation skills',
       },
-      'tag': {
-        'uz': 'Mantiq',
-        'ru': 'Логика',
-        'en': 'Logic',
-      },
+      'tag': {'uz': 'Mantiq', 'ru': 'Логика', 'en': 'Logic'},
       'keywords': [
         'Matematika va mantiq',
         'Algebra',
@@ -179,11 +171,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
         'ru': 'Выражай себя через рисунок, дизайн и анимацию',
         'en': 'Express yourself through drawing, design and animation',
       },
-      'tag': {
-        'uz': 'Ijodkorlik',
-        'ru': 'Творчество',
-        'en': 'Creativity',
-      },
+      'tag': {'uz': 'Ijodkorlik', 'ru': 'Творчество', 'en': 'Creativity'},
       'keywords': [
         'San’at va dizayn',
         'Rasm chizish',
@@ -210,11 +198,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
         'ru': 'Открой для себя музыку, танцы и сценическое искусство',
         'en': 'Explore music, dance and performing arts',
       },
-      'tag': {
-        'uz': 'Ijod',
-        'ru': 'Творчество',
-        'en': 'Creative arts',
-      },
+      'tag': {'uz': 'Ijod', 'ru': 'Творчество', 'en': 'Creative arts'},
       'keywords': [
         'Musiqa va ijod',
         'Qo‘shiq aytish',
@@ -274,11 +258,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
         'ru': 'Изучай активный образ жизни, спорт и полезные привычки',
         'en': 'Explore active living, sports and healthy habits',
       },
-      'tag': {
-        'uz': 'Faollik',
-        'ru': 'Активность',
-        'en': 'Activity',
-      },
+      'tag': {'uz': 'Faollik', 'ru': 'Активность', 'en': 'Activity'},
       'keywords': [
         'Sport va salomatlik',
         'Futbol',
@@ -368,11 +348,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
         'ru': 'Узнавай о растениях, животных и нашей планете',
         'en': 'Learn about plants, animals and our planet',
       },
-      'tag': {
-        'uz': 'Tabiat',
-        'ru': 'Природа',
-        'en': 'Nature',
-      },
+      'tag': {'uz': 'Tabiat', 'ru': 'Природа', 'en': 'Nature'},
       'keywords': [
         'Tabiat va hayvonot',
         'O‘simliklar',
@@ -492,22 +468,22 @@ class _DiscoverPageState extends State<DiscoverPage> {
     if (!mounted) return;
 
     setState(() {
-      _savedTopics.addAll(
-        prefs.getStringList('discoveredTopics') ?? [],
-      );
+      _savedTopics.addAll(prefs.getStringList('discoveredTopics') ?? []);
+
+      _watchLaterTopics.addAll(prefs.getStringList('watchLaterTopics') ?? []);
+
+      _historyTopics.addAll(prefs.getStringList('discoveryHistory') ?? []);
 
       _interestCategories.addAll(
         prefs.getStringList('interestCategories') ?? [],
       );
 
-      _interestTopics.addAll(
-        prefs.getStringList('interestTopics') ?? [],
-      );
+      _interestTopics.addAll(prefs.getStringList('interestTopics') ?? []);
 
       _customInterest = prefs.getString('customInterest') ?? '';
-
-      });
+    });
   }
+
   Future<void> _refreshSavedTopics() async {
     final prefs = await SharedPreferences.getInstance();
 
@@ -516,11 +492,18 @@ class _DiscoverPageState extends State<DiscoverPage> {
     setState(() {
       _savedTopics
         ..clear()
-        ..addAll(
-          prefs.getStringList('discoveredTopics') ?? [],
-        );
+        ..addAll(prefs.getStringList('discoveredTopics') ?? []);
+
+      _watchLaterTopics
+        ..clear()
+        ..addAll(prefs.getStringList('watchLaterTopics') ?? []);
+
+      _historyTopics
+        ..clear()
+        ..addAll(prefs.getStringList('discoveryHistory') ?? []);
     });
   }
+
   int _recommendationScore(Map<String, dynamic> item) {
     int score = 0;
 
@@ -533,7 +516,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
 
     for (final interest in _interestCategories) {
       if (categoryNames.any(
-            (keyword) => _normalize(keyword) == _normalize(interest),
+        (keyword) => _normalize(keyword) == _normalize(interest),
       )) {
         score += 2;
       }
@@ -541,7 +524,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
 
     for (final topic in _interestTopics) {
       if (categoryNames.any(
-            (keyword) => _normalize(keyword) == _normalize(topic),
+        (keyword) => _normalize(keyword) == _normalize(topic),
       )) {
         score += 5;
       }
@@ -551,7 +534,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
       final custom = _normalize(_customInterest);
 
       if (categoryNames.any(
-            (keyword) => _normalize(keyword).contains(custom) ||
+        (keyword) =>
+            _normalize(keyword).contains(custom) ||
             custom.contains(_normalize(keyword)),
       )) {
         score += 3;
@@ -565,8 +549,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
     final query = _normalize(_searchController.text);
 
     final result = _items.where((item) {
-      final matchesCategory = _selectedCategory == 'all' ||
-          item['category'] == _selectedCategory;
+      final matchesCategory =
+          _selectedCategory == 'all' || item['category'] == _selectedCategory;
 
       final searchableText = [
         _text(item, 'title'),
@@ -575,16 +559,13 @@ class _DiscoverPageState extends State<DiscoverPage> {
         ...item['keywords'] as List<String>,
       ].join(' ').toLowerCase();
 
-      final matchesSearch =
-          query.isEmpty || searchableText.contains(query);
+      final matchesSearch = query.isEmpty || searchableText.contains(query);
 
       return matchesCategory && matchesSearch;
     }).toList();
 
     result.sort((a, b) {
-      return _recommendationScore(b).compareTo(
-        _recommendationScore(a),
-      );
+      return _recommendationScore(b).compareTo(_recommendationScore(a));
     });
 
     return result;
@@ -592,6 +573,41 @@ class _DiscoverPageState extends State<DiscoverPage> {
 
   bool _isSaved(Map<String, dynamic> item) {
     return _savedTopics.contains(item['saveKey']);
+  }
+
+  bool _isWatchLater(Map<String, dynamic> item) {
+    return _watchLaterTopics.contains(item['saveKey']);
+  }
+
+  Future<void> _toggleWatchLater(Map<String, dynamic> item) async {
+    final prefs = await SharedPreferences.getInstance();
+    final key = item['saveKey'] as String;
+
+    if (!mounted) return;
+
+    setState(() {
+      if (_watchLaterTopics.contains(key)) {
+        _watchLaterTopics.remove(key);
+      } else {
+        _watchLaterTopics.add(key);
+      }
+    });
+
+    await prefs.setStringList('watchLaterTopics', _watchLaterTopics.toList());
+  }
+
+  Future<void> _recordHistory(Map<String, dynamic> item) async {
+    final prefs = await SharedPreferences.getInstance();
+    final key = item['saveKey'] as String;
+
+    _historyTopics.remove(key);
+    _historyTopics.insert(0, key);
+
+    if (_historyTopics.length > 100) {
+      _historyTopics.removeRange(100, _historyTopics.length);
+    }
+
+    await prefs.setStringList('discoveryHistory', _historyTopics);
   }
 
   Future<void> _toggleSaved(Map<String, dynamic> item) async {
@@ -606,13 +622,11 @@ class _DiscoverPageState extends State<DiscoverPage> {
       }
     });
 
-    await prefs.setStringList(
-      'discoveredTopics',
-      _savedTopics.toList(),
-    );
+    await prefs.setStringList('discoveredTopics', _savedTopics.toList());
   }
 
   void _showDetails(Map<String, dynamic> item) {
+    _recordHistory(item);
     final color = item['color'] as Color;
 
     showModalBottomSheet(
@@ -620,14 +634,13 @@ class _DiscoverPageState extends State<DiscoverPage> {
       isScrollControlled: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(26),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (context, refreshSheet) {
             final saved = _isSaved(item);
+            final watchLater = _isWatchLater(item);
 
             return Padding(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 30),
@@ -662,9 +675,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
                   const SizedBox(height: 20),
                   Text(
                     _text(item, 'title'),
-                    style: Theme.of(context)
-                        .textTheme
-                        .headlineSmall
+                    style: Theme.of(context).textTheme.headlineSmall
                         ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 10),
@@ -698,10 +709,38 @@ class _DiscoverPageState extends State<DiscoverPage> {
                         saved
                             ? tr('Saqlangan', 'Сохранено', 'Saved')
                             : tr(
-                          'Qiziqishlarimga qo‘shish',
-                          'Добавить в сохранённое',
-                          'Add to saved topics',
-                        ),
+                                'Qiziqishlarimga qo‘shish',
+                                'Добавить в сохранённое',
+                                'Add to saved topics',
+                              ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        await _toggleWatchLater(item);
+                        refreshSheet(() {});
+                      },
+                      icon: Icon(
+                        watchLater
+                            ? Icons.bookmark_remove_outlined
+                            : Icons.watch_later_outlined,
+                      ),
+                      label: Text(
+                        watchLater
+                            ? tr(
+                                'Keyinroq ko‘rish ro‘yxatidan olish',
+                                'Убрать из списка «Посмотреть позже»',
+                                'Remove from Watch Later',
+                              )
+                            : tr(
+                                'Keyinroq ko‘rish',
+                                'Посмотреть позже',
+                                'Watch Later',
+                              ),
                       ),
                     ),
                   ),
@@ -727,38 +766,32 @@ class _DiscoverPageState extends State<DiscoverPage> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: AppBar(
-          title: Text(
-            tr('Kashfiyot', 'Открытия', 'Discover'),
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          elevation: 0,
-          actions: [
-            IconButton(
-              tooltip: tr(
-                'Mening kutubxonam',
-                'Моя библиотека',
-                'My library',
-              ),
-              icon: const Icon(Icons.bookmarks_outlined),
-              onPressed: () async {
-                await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => SavedTopicsPage(
-                      items: _items,
-                      language: _language,
-                    ),
-                  ),
-                );
-
-                await _refreshSavedTopics();
-              },
-            ),
-            const SizedBox(width: 8),
-          ],
+      appBar: AppBar(
+        title: Text(
+          tr('Kashfiyot', 'Открытия', 'Discover'),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        elevation: 0,
+        actions: [
+          IconButton(
+            tooltip: tr('Mening kutubxonam', 'Моя библиотека', 'My library'),
+            icon: const Icon(Icons.bookmarks_outlined),
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      SavedTopicsPage(items: _items, language: _language),
+                ),
+              );
+
+              await _refreshSavedTopics();
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -767,10 +800,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFF3468F5),
-                    Color(0xFF7048E8),
-                  ],
+                  colors: [Color(0xFF3468F5), Color(0xFF7048E8)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -906,12 +936,12 @@ class _DiscoverPageState extends State<DiscoverPage> {
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
-                  onPressed: () {
-                    _searchController.clear();
-                    setState(() {});
-                  },
-                  icon: const Icon(Icons.close),
-                )
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() {});
+                        },
+                        icon: const Icon(Icons.close),
+                      )
                     : null,
                 filled: true,
                 fillColor: colors.surface,
@@ -924,9 +954,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
             const SizedBox(height: 24),
             Text(
               tr('Yo‘nalishlar', 'Направления', 'Categories'),
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 14),
             SizedBox(
@@ -962,9 +991,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
                       'Может быть интересно',
                       'You might like',
                     ),
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                 ),
                 Text(
@@ -977,8 +1005,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
               ],
             ),
             const SizedBox(height: 6),
-            if (_interestCategories.isNotEmpty ||
-                _interestTopics.isNotEmpty)
+            if (_interestCategories.isNotEmpty || _interestTopics.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
