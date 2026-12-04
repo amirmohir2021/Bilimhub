@@ -6,6 +6,7 @@ import '../core/localization/app_localizations.dart';
 import 'discovery_project_page.dart';
 import 'saved_topics_page.dart';
 import 'reading_library_page.dart';
+import 'video_library_page.dart';
 
 class DiscoverPage extends StatefulWidget {
   const DiscoverPage({super.key});
@@ -984,6 +985,86 @@ class _DiscoverPageState extends State<DiscoverPage> {
                                 'Kitoblarni kashf et, o‘qish ro‘yxatini tuz va o‘qiganlaringni belgilab bor.',
                                 'Открывай книги, составляй список чтения и отмечай прочитанное.',
                                 'Discover books, build your reading list and track what you have read.',
+                              ),
+                              style: TextStyle(
+                                color: colors.onSurfaceVariant,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 17,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            // Video kutubxonasi bo‘limi
+            Card(
+              elevation: 0,
+              color: colors.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: BorderSide(
+                  color: colors.outlineVariant.withValues(alpha: 0.5),
+                ),
+              ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const VideoLibraryPage()),
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(17),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFDC2626)
+                              .withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Icon(
+                          Icons.play_circle_fill_rounded,
+                          color: Color(0xFFDC2626),
+                          size: 30,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              tr(
+                                'Video kutubxonasi',
+                                'Видеотека',
+                                'Video library',
+                              ),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              tr(
+                                'Ta’limiy videolarni kashf et, saqla va ko‘rish tarixingni kuzat.',
+                                'Открывай обучающие видео, сохраняй их и следи за историей просмотров.',
+                                'Discover educational videos, save them and track your viewing history.',
                               ),
                               style: TextStyle(
                                 color: colors.onSurfaceVariant,
