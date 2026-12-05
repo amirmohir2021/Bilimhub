@@ -616,6 +616,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
     final prefs = await SharedPreferences.getInstance();
     final key = item['saveKey'] as String;
 
+    if (!mounted) return;
+
     setState(() {
       if (_savedTopics.contains(key)) {
         _savedTopics.remove(key);
@@ -1167,7 +1169,11 @@ class _DiscoverPageState extends State<DiscoverPage> {
               ],
             ),
             const SizedBox(height: 6),
-            if (_interestCategories.isNotEmpty || _interestTopics.isNotEmpty)
+
+            // Tanlangan qiziqishlar asosidagi tavsiyalar
+            if (_interestCategories.isNotEmpty ||
+                _interestTopics.isNotEmpty ||
+                _customInterest.trim().isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
@@ -1182,6 +1188,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
                   ),
                 ),
               ),
+
             const SizedBox(height: 8),
             if (items.isEmpty)
               Padding(
