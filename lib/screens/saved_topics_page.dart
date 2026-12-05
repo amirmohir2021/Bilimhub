@@ -19,15 +19,29 @@ class _SavedTopicsPageState extends State<SavedTopicsPage> {
   final Set<String> _savedTopics = {};
   bool _isLoading = true;
 
+  String get _language {
+    if (widget.language == 'ru') return 'ru';
+    if (widget.language == 'en') return 'en';
+    return 'uz';
+  }
+
   String tr(String uz, String ru, String en) {
-    if (widget.language == 'ru') return ru;
-    if (widget.language == 'en') return en;
-    return uz;
+    switch (_language) {
+      case 'ru':
+        return ru;
+      case 'en':
+        return en;
+      default:
+        return uz;
+    }
   }
 
   String _text(Map<String, dynamic> item, String field) {
-    final values = item[field] as Map<String, String>;
-    return values[widget.language] ?? values['uz'] ?? '';
+    final rawValues = item[field];
+
+    if (rawValues is! Map) return '';
+
+    return (rawValues[_language] ?? rawValues['uz'] ?? '').toString();
   }
 
   @override
@@ -37,14 +51,33 @@ class _SavedTopicsPageState extends State<SavedTopicsPage> {
   }
 
   Future<void> _loadSavedTopics() async {
-    final prefs = await SharedPreferences.getInstance();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getStringList('discoveredTopics') ?? [];
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    setState(() {
-      _savedTopics.addAll(prefs.getStringList('discoveredTopics') ?? []);
-      _isLoading = false;
-    });
+      setState(() {
+        _savedTopics
+          ..clear()
+          ..addAll(saved);
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        _isLoading = false;
+      });
+
+      _showMessage(
+        tr(
+          'Saqlangan mavzularni yuklashda xatolik yuz berdi.',
+          'Не удалось загрузить сохранённые темы.',
+          'Could not load saved topics.',
+        ),
+      );
+    }
   }
 
   List<Map<String, dynamic>> get _savedItems {
@@ -54,28 +87,56 @@ class _SavedTopicsPageState extends State<SavedTopicsPage> {
   }
 
   Future<void> _removeTopic(Map<String, dynamic> item) async {
-    final key = item['saveKey'] as String;
-    final prefs = await SharedPreferences.getInstance();
+    final key = item['saveKey'] as String?;
+    if (key == null || !_savedTopics.contains(key)) return;
 
-    setState(() {
-      _savedTopics.remove(key);
-    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final updatedTopics = {..._savedTopics}..remove(key);
 
-    await prefs.setStringList('discoveredTopics', _savedTopics.toList());
+      final success = await prefs.setStringList(
+        'discoveredTopics',
+        updatedTopics.toList(),
+      );
 
+      if (!success) {
+        throw Exception('Could not save updated topics');
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        _savedTopics
+          ..clear()
+          ..addAll(updatedTopics);
+      });
+
+      _showMessage(
+        tr(
+          'Mavzu kutubxonadan o‘chirildi.',
+          'Тема удалена из библиотеки.',
+          'Topic removed from library.',
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+
+      _showMessage(
+        tr(
+          'Mavzuni o‘chirishda xatolik yuz berdi.',
+          'Не удалось удалить тему.',
+          'Could not remove the topic.',
+        ),
+      );
+    }
+  }
+
+  void _showMessage(String message) {
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          tr(
-            'Mavzu kutubxonadan o‘chirildi',
-            'Тема удалена из библиотеки',
-            'Topic removed from library',
-          ),
-        ),
-      ),
-    );
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _showDetails(Map<String, dynamic> item) {
