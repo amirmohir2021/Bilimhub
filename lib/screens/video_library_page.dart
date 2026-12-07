@@ -62,6 +62,13 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         'saved_status': 'Saqlangan',
         'watched_status': 'Ko‘rilgan',
         'mark_watched': 'Ko‘rildi deb belgilash',
+        'clear_history': 'Tarixni tozalash',
+        'confirm_clear_history':
+            'Barcha ko‘rilgan videolar tarixini tozalamoqchimisiz?',
+        'history_cleared': 'Ko‘rish tarixi tozalandi',
+        'remove_from_history': 'Tarixdan o‘chirish',
+        'cancel': 'Bekor qilish',
+        'clear': 'Tozalash',
         'video_info': 'Video haqida',
         'sample_notice': 'Bu hozircha video katalogidagi namuna. Haqiqiy videoni tomosha qilish imkoniyati video manbasi ulangandan keyin qo‘shiladi.',
         'age_6_8': '6–8 yosh',
@@ -123,6 +130,13 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         'saved_status': 'Сохранено',
         'watched_status': 'Просмотрено',
         'mark_watched': 'Отметить как просмотренное',
+        'clear_history': 'Очистить историю',
+        'confirm_clear_history':
+            'Вы действительно хотите очистить историю просмотренных видео?',
+        'history_cleared': 'История просмотров очищена',
+        'remove_from_history': 'Удалить из истории',
+        'cancel': 'Отмена',
+        'clear': 'Очистить',
         'video_info': 'О видео',
         'sample_notice': 'Пока это пример видеокаталога. Возможность просмотра настоящих видео появится после подключения источника.',
         'age_6_8': '6–8 лет',
@@ -188,6 +202,13 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         'saved_status': 'Saved',
         'watched_status': 'Watched',
         'mark_watched': 'Mark as watched',
+        'clear_history': 'Clear history',
+        'confirm_clear_history':
+            'Do you want to clear the entire watched videos history?',
+        'history_cleared': 'Watch history cleared',
+        'remove_from_history': 'Remove from history',
+        'cancel': 'Cancel',
+        'clear': 'Clear',
         'video_info': 'About this video',
         'sample_notice': 'This is currently a sample video catalogue. Video playback will be available after a video source is connected.',
         'age_6_8': 'Ages 6–8',
@@ -495,43 +516,117 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
   }
 
   Future<void> _loadData() async {
-    final prefs = await SharedPreferences.getInstance();
+    try {
+      final prefs = await SharedPreferences.getInstance();
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    setState(() {
-      _savedVideos = prefs.getStringList(savedKey) ?? [];
-      _watchedVideos = prefs.getStringList(historyKey) ?? [];
-      _isLoading = false;
-    });
-  }
-
-  Future<void> _saveData() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.setStringList(savedKey, _savedVideos);
-    await prefs.setStringList(historyKey, _watchedVideos);
+      setState(() {
+        _savedVideos = prefs.getStringList(savedKey) ?? [];
+        _watchedVideos = prefs.getStringList(historyKey) ?? [];
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _showMessage(tr('not_found_hint'));
+    }
   }
 
   Future<void> _toggleSaved(String id) async {
-    setState(() {
-      if (_savedVideos.contains(id)) {
-        _savedVideos.remove(id);
-      } else {
-        _savedVideos.add(id);
-      }
-    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final updated = List<String>.from(_savedVideos);
 
-    await _saveData();
+      if (updated.contains(id)) {
+        updated.remove(id);
+      } else {
+        updated.add(id);
+      }
+
+      final saved = await prefs.setStringList(savedKey, updated);
+      if (!saved || !mounted) return;
+
+      setState(() => _savedVideos = updated);
+    } catch (_) {
+      if (mounted) _showMessage(tr('not_found_hint'));
+    }
   }
 
   Future<void> _markAsWatched(String id) async {
-    setState(() {
-      _watchedVideos.remove(id);
-      _watchedVideos.insert(0, id);
-    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final updated = List<String>.from(_watchedVideos)
+        ..remove(id)
+        ..insert(0, id);
 
-    await _saveData();
+      // Tarix haddan tashqari kattalashib ketmasligi uchun oxirgi 100 ta video saqlanadi.
+      if (updated.length > 100) {
+        updated.removeRange(100, updated.length);
+      }
+
+      final saved = await prefs.setStringList(historyKey, updated);
+      if (!saved || !mounted) return;
+
+      setState(() => _watchedVideos = updated);
+    } catch (_) {
+      if (mounted) _showMessage(tr('not_found_hint'));
+    }
+  }
+
+  Future<void> _removeWatched(String id) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final updated = List<String>.from(_watchedVideos)..remove(id);
+
+      final saved = await prefs.setStringList(historyKey, updated);
+      if (!saved || !mounted) return;
+
+      setState(() => _watchedVideos = updated);
+    } catch (_) {
+      if (mounted) _showMessage(tr('not_found_hint'));
+    }
+  }
+
+  Future<void> _clearWatchedHistory() async {
+    final shouldClear = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(tr('clear_history')),
+        content: Text(tr('confirm_clear_history')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(tr('cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(tr('clear')),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldClear != true || !mounted) return;
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = await prefs.setStringList(historyKey, []);
+      if (!saved || !mounted) return;
+
+      setState(() => _watchedVideos = []);
+      _showMessage(tr('history_cleared'));
+    } catch (_) {
+      if (mounted) _showMessage(tr('not_found_hint'));
+    }
+  }
+
+  void _showMessage(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   List<Map<String, dynamic>> get _filteredVideos {
@@ -565,8 +660,12 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
     }).toList();
   }
 
-  void _showVideoDetails(Map<String, dynamic> video) {
+  Future<void> _showVideoDetails(Map<String, dynamic> video) async {
     final id = video['id'] as String;
+
+    // Video tafsilotlari ochilganda u ko‘rish tarixiga yoziladi.
+    await _markAsWatched(id);
+    if (!mounted) return;
 
     showModalBottomSheet(
       context: context,
@@ -1104,6 +1203,22 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
                           ),
                         ),
                         const Spacer(),
+                        if (_selectedTab == 'watched')
+                          IconButton(
+                            tooltip: tr('remove_from_history'),
+                            visualDensity: VisualDensity.compact,
+                            constraints: const BoxConstraints(
+                              minWidth: 34,
+                              minHeight: 34,
+                            ),
+                            padding: EdgeInsets.zero,
+                            onPressed: () => _removeWatched(id),
+                            icon: Icon(
+                              Icons.delete_outline_rounded,
+                              color: colors.onSurfaceVariant,
+                              size: 19,
+                            ),
+                          ),
                         InkWell(
                           borderRadius: BorderRadius.circular(20),
                           onTap: () => _toggleSaved(id),
@@ -1170,6 +1285,14 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: false,
+        actions: [
+          if (_watchedVideos.isNotEmpty)
+            IconButton(
+              tooltip: tr('clear_history'),
+              onPressed: _clearWatchedHistory,
+              icon: const Icon(Icons.delete_sweep_outlined),
+            ),
+        ],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
