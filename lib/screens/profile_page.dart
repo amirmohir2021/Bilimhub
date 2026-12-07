@@ -1,8 +1,9 @@
-
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/localization/app_localizations.dart';
 
 import 'achievements_profile_page.dart';
 import 'centers_profile_page.dart';
@@ -34,10 +35,42 @@ class _ProfilePageState extends State<ProfilePage> {
   String about = '';
   String? photoPath;
 
+  String tr(String uz, String ru, String en) {
+    final language = AppLocalizations.languageNotifier.value;
+
+    switch (language) {
+      case 'Русский':
+        return ru;
+
+      case 'English':
+        return en;
+
+      case 'O‘zbek':
+      default:
+        return uz;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+
+    AppLocalizations.languageNotifier.addListener(_handleLanguageChanged);
+
     loadProfile();
+  }
+
+  void _handleLanguageChanged() {
+    if (!mounted) return;
+
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    AppLocalizations.languageNotifier.removeListener(_handleLanguageChanged);
+
+    super.dispose();
   }
 
   Future<void> loadProfile() async {
@@ -64,11 +97,12 @@ class _ProfilePageState extends State<ProfilePage> {
         fullName = '$name $surname'.trim();
 
         if (fullName.isEmpty) {
-          fullName = 'Foydalanuvchi';
+          fullName = tr('Foydalanuvchi', 'Пользователь', 'User');
         }
 
         educationLevel =
-            prefs.getString('educationLevel') ?? 'BilimHub a’zosi';
+            prefs.getString('educationLevel') ??
+            tr('BilimHub a’zosi', 'Участник BilimHub', 'BilimHub member');
 
         birthDate = prefs.getString('birthDate') ?? '';
         about = prefs.getString('about') ?? '';
@@ -82,9 +116,7 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> openEditProfile() async {
     final result = await Navigator.push<Map<String, String>>(
       context,
-      MaterialPageRoute(
-        builder: (context) => const EditProfilePage(),
-      ),
+      MaterialPageRoute(builder: (context) => const EditProfilePage()),
     );
 
     if (result != null && mounted) {
@@ -95,11 +127,12 @@ class _ProfilePageState extends State<ProfilePage> {
         fullName = '$name $surname'.trim();
 
         if (fullName.isEmpty) {
-          fullName = 'Foydalanuvchi';
+          fullName = tr('Foydalanuvchi', 'Пользователь', 'User');
         }
 
         educationLevel =
-            result['educationLevel'] ?? 'BilimHub a’zosi';
+            result['educationLevel'] ??
+            tr('BilimHub a’zosi', 'Участник BilimHub', 'BilimHub member');
 
         birthDate = result['birthDate'] ?? '';
         about = result['about'] ?? '';
@@ -113,114 +146,89 @@ class _ProfilePageState extends State<ProfilePage> {
   void openFamilyLink() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const FamilyLinkPage(),
-      ),
+      MaterialPageRoute(builder: (context) => const FamilyLinkPage()),
     );
   }
 
   void openInterests() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const InterestsPage(),
-      ),
+      MaterialPageRoute(builder: (context) => const InterestsPage()),
     );
   }
 
   void openEducation() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const EducationProfilePage(),
-      ),
+      MaterialPageRoute(builder: (context) => const EducationProfilePage()),
     );
   }
 
   void openSkills() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const SkillsProfilePage(),
-      ),
+      MaterialPageRoute(builder: (context) => const SkillsProfilePage()),
     );
   }
 
   void openAchievements() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const AchievementsProfilePage(),
-      ),
+      MaterialPageRoute(builder: (context) => const AchievementsProfilePage()),
     );
   }
 
   void openProjects() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const ProjectsProfilePage(),
-      ),
+      MaterialPageRoute(builder: (context) => const ProjectsProfilePage()),
     );
   }
 
   void openMentors() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const MentorsProfilePage(),
-      ),
+      MaterialPageRoute(builder: (context) => const MentorsProfilePage()),
     );
   }
 
   void openCenters() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const CentersProfilePage(),
-      ),
+      MaterialPageRoute(builder: (context) => const CentersProfilePage()),
     );
   }
 
   void openExperience() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const ExperienceProfilePage(),
-      ),
+      MaterialPageRoute(builder: (context) => const ExperienceProfilePage()),
     );
   }
 
   void openFreelance() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const FreelanceProfilePage(),
-      ),
+      MaterialPageRoute(builder: (context) => const FreelanceProfilePage()),
     );
   }
 
   void openResume() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const ResumeProfilePage(),
-      ),
+      MaterialPageRoute(builder: (context) => const ResumeProfilePage()),
     );
   }
 
   void openProfileSettings() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const ProfileSettingsPage(),
-      ),
+      MaterialPageRoute(builder: (context) => const ProfileSettingsPage()),
     );
   }
 
   Widget buildProfileAvatar() {
-    final hasPhoto =
-        photoPath != null && File(photoPath!).existsSync();
+    final hasPhoto = photoPath != null && File(photoPath!).existsSync();
 
     return CircleAvatar(
       radius: 42,
@@ -228,11 +236,7 @@ class _ProfilePageState extends State<ProfilePage> {
       backgroundImage: hasPhoto ? FileImage(File(photoPath!)) : null,
       child: hasPhoto
           ? null
-          : const Icon(
-        Icons.person,
-        size: 48,
-        color: primaryColor,
-      ),
+          : const Icon(Icons.person, size: 48, color: primaryColor),
     );
   }
 
@@ -244,13 +248,11 @@ class _ProfilePageState extends State<ProfilePage> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text(
-              'Mening profilim',
-              style: TextStyle(
-                fontSize: 25,
-                fontWeight: FontWeight.bold,
-              ),
+            Text(
+              tr('Mening profilim', 'Мой профиль', 'My Profile'),
+              style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
             ),
+
             const SizedBox(height: 20),
 
             Container(
@@ -262,7 +264,9 @@ class _ProfilePageState extends State<ProfilePage> {
               child: Column(
                 children: [
                   buildProfileAvatar(),
+
                   const SizedBox(height: 12),
+
                   Text(
                     fullName,
                     style: const TextStyle(
@@ -270,27 +274,38 @@ class _ProfilePageState extends State<ProfilePage> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+
                   const SizedBox(height: 5),
+
                   Text(
                     educationLevel,
                     style: const TextStyle(color: Colors.grey),
                   ),
+
                   if (birthDate.isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    Text('Tug‘ilgan sana: $birthDate'),
-                  ],
-                  if (about.isNotEmpty) ...[
-                    const SizedBox(height: 10),
                     Text(
-                      about,
-                      textAlign: TextAlign.center,
+                      '${tr('Tug‘ilgan sana', 'Дата рождения', 'Date of birth')}: $birthDate',
                     ),
                   ],
+
+                  if (about.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Text(about, textAlign: TextAlign.center),
+                  ],
+
                   const SizedBox(height: 18),
+
                   OutlinedButton.icon(
                     onPressed: openEditProfile,
                     icon: const Icon(Icons.edit_outlined),
-                    label: const Text('Profilni tahrirlash'),
+                    label: Text(
+                      tr(
+                        'Profilni tahrirlash',
+                        'Редактировать профиль',
+                        'Edit profile',
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -298,79 +313,159 @@ class _ProfilePageState extends State<ProfilePage> {
 
             const SizedBox(height: 25),
 
-            const Text(
-              'Mening rivojlanishim',
-              style: TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.bold,
-              ),
+            Text(
+              tr('Mening rivojlanishim', 'Моё развитие', 'My Development'),
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
             ),
+
             const SizedBox(height: 12),
 
             _ProfileItem(
               icon: Icons.explore_rounded,
-              title: 'Qiziqishlarim',
-              subtitle: 'Men yoqtirgan yo‘nalishlar va mavzular',
+              title: tr('Qiziqishlarim', 'Мои интересы', 'My Interests'),
+              subtitle: tr(
+                'Men yoqtirgan yo‘nalishlar va mavzular',
+                'Интересующие меня направления и темы',
+                'Topics and areas I am interested in',
+              ),
               onTap: openInterests,
             ),
+
             _ProfileItem(
               icon: Icons.school_rounded,
-              title: 'Ta’lim va bilimlarim',
-              subtitle: 'Kurslar va o‘zlashtirilgan bilimlar',
+              title: tr(
+                'Ta’lim va bilimlarim',
+                'Образование и знания',
+                'Education and Knowledge',
+              ),
+              subtitle: tr(
+                'Kurslar va o‘zlashtirilgan bilimlar',
+                'Курсы и полученные знания',
+                'Courses and acquired knowledge',
+              ),
               onTap: openEducation,
             ),
+
             _ProfileItem(
               icon: Icons.psychology_rounded,
-              title: 'Ko‘nikmalarim',
-              subtitle: 'Bilim va amaliy qobiliyatlar',
+              title: tr('Ko‘nikmalarim', 'Мои навыки', 'My Skills'),
+              subtitle: tr(
+                'Bilim va amaliy qobiliyatlar',
+                'Знания и практические способности',
+                'Knowledge and practical abilities',
+              ),
               onTap: openSkills,
             ),
+
             _ProfileItem(
               icon: Icons.folder_special_outlined,
-              title: 'Loyihalarim',
-              subtitle: 'Shaxsiy va jamoaviy loyihalarim',
+              title: tr('Loyihalarim', 'Мои проекты', 'My Projects'),
+              subtitle: tr(
+                'Shaxsiy va jamoaviy loyihalarim',
+                'Личные и командные проекты',
+                'Personal and team projects',
+              ),
               onTap: openProjects,
             ),
+
             _ProfileItem(
               icon: Icons.emoji_events_rounded,
-              title: 'Yutuqlarim va sertifikatlar',
-              subtitle: 'Diplomlar, sertifikatlar va natijalar',
+              title: tr(
+                'Yutuqlarim va sertifikatlar',
+                'Достижения и сертификаты',
+                'Achievements and Certificates',
+              ),
+              subtitle: tr(
+                'Diplomlar, sertifikatlar va natijalar',
+                'Дипломы, сертификаты и результаты',
+                'Diplomas, certificates and results',
+              ),
               onTap: openAchievements,
             ),
+
             _ProfileItem(
               icon: Icons.people_alt_outlined,
-              title: 'Mentorlarim va tavsiyalar',
-              subtitle: 'Mentorlar, baholar va tavsiyanomalar',
+              title: tr(
+                'Mentorlarim va tavsiyalar',
+                'Мои наставники и рекомендации',
+                'My Mentors and Recommendations',
+              ),
+              subtitle: tr(
+                'Mentorlar, baholar va tavsiyanomalar',
+                'Наставники, оценки и рекомендации',
+                'Mentors, reviews and recommendations',
+              ),
               onTap: openMentors,
             ),
+
             _ProfileItem(
               icon: Icons.apartment_rounded,
-              title: 'O‘quv markazlarim',
-              subtitle: 'Kurslar, davomat va markaz natijalari',
+              title: tr(
+                'O‘quv markazlarim',
+                'Мои учебные центры',
+                'My Learning Centers',
+              ),
+              subtitle: tr(
+                'Kurslar, davomat va markaz natijalari',
+                'Курсы, посещаемость и результаты центра',
+                'Courses, attendance and center results',
+              ),
               onTap: openCenters,
             ),
+
             _ProfileItem(
               icon: Icons.work_rounded,
-              title: 'Ish va amaliyot tajribam',
-              subtitle: 'Ish joylari va kasbiy tajriba',
+              title: tr(
+                'Ish va amaliyot tajribam',
+                'Опыт работы и практики',
+                'Work and Internship Experience',
+              ),
+              subtitle: tr(
+                'Ish joylari va kasbiy tajriba',
+                'Места работы и профессиональный опыт',
+                'Workplaces and professional experience',
+              ),
               onTap: openExperience,
             ),
+
             _ProfileItem(
               icon: Icons.handshake_outlined,
-              title: 'Freelance va hamkorlik',
-              subtitle: 'Buyurtmalar, hamkorlik va daromadlar',
+              title: tr(
+                'Freelance va hamkorlik',
+                'Фриланс и сотрудничество',
+                'Freelance and Collaboration',
+              ),
+              subtitle: tr(
+                'Buyurtmalar, hamkorlik va daromadlar',
+                'Заказы, сотрудничество и доходы',
+                'Orders, collaboration and earnings',
+              ),
               onTap: openFreelance,
             ),
+
             _ProfileItem(
               icon: Icons.description_rounded,
-              title: 'Mening resume’im',
-              subtitle: 'Shaxsiy portfolio va tavsifnoma',
+              title: tr('Mening resume’im', 'Моё резюме', 'My Resume'),
+              subtitle: tr(
+                'Shaxsiy portfolio va tavsifnoma',
+                'Личное портфолио и описание',
+                'Personal portfolio and profile',
+              ),
               onTap: openResume,
             ),
+
             _ProfileItem(
               icon: Icons.family_restroom_rounded,
-              title: 'Oila bilan bog‘lanish',
-              subtitle: 'Ota-ona va farzand profillari',
+              title: tr(
+                'Oila bilan bog‘lanish',
+                'Связь с семьёй',
+                'Family Connection',
+              ),
+              subtitle: tr(
+                'Ota-ona va farzand profillari',
+                'Профили родителей и детей',
+                'Parent and child profiles',
+              ),
               onTap: openFamilyLink,
             ),
 
@@ -378,8 +473,16 @@ class _ProfilePageState extends State<ProfilePage> {
 
             _ProfileItem(
               icon: Icons.settings_rounded,
-              title: 'Profil sozlamalari',
-              subtitle: 'Maxfiylik, til, mavzu va xavfsizlik',
+              title: tr(
+                'Profil sozlamalari',
+                'Настройки профиля',
+                'Profile Settings',
+              ),
+              subtitle: tr(
+                'Maxfiylik, til, mavzu va xavfsizlik',
+                'Конфиденциальность, язык, тема и безопасность',
+                'Privacy, language, theme and security',
+              ),
               onTap: openProfileSettings,
             ),
 
@@ -424,16 +527,11 @@ class _ProfileItem extends StatelessWidget {
               color: const Color(0xFFEAF0FF),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(
-              icon,
-              color: const Color(0xFF3468F5),
-            ),
+            child: Icon(icon, color: const Color(0xFF3468F5)),
           ),
           title: Text(
             title,
-            style: const TextStyle(
-              fontWeight: FontWeight.w600,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           subtitle: Text(subtitle),
           trailing: const Icon(

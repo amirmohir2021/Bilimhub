@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../core/localization/app_localizations.dart';
@@ -17,7 +16,6 @@ class _BilimHubAppState extends State<BilimHubApp> {
   void initState() {
     super.initState();
     AppTheme.loadSavedTheme();
-    AppLocalizations.loadSavedLanguage();
   }
 
   @override

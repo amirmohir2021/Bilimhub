@@ -9,7 +9,9 @@ import 'reading_library_page.dart';
 import 'video_library_page.dart';
 
 class DiscoverPage extends StatefulWidget {
-  const DiscoverPage({super.key});
+  final int refreshToken;
+
+  const DiscoverPage({super.key, this.refreshToken = 0});
 
   @override
   State<DiscoverPage> createState() => _DiscoverPageState();
@@ -27,6 +29,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
   final Set<String> _interestTopics = {};
 
   String _customInterest = '';
+
+  bool _isLoadingData = false;
 
   String get _language {
     final language = AppLocalizations.language;
@@ -464,46 +468,81 @@ class _DiscoverPageState extends State<DiscoverPage> {
     _loadData();
   }
 
+  @override
+  void didUpdateWidget(covariant DiscoverPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.refreshToken != widget.refreshToken) {
+      _loadData();
+    }
+  }
+
   Future<void> _loadData() async {
-    final prefs = await SharedPreferences.getInstance();
+    if (_isLoadingData) return;
 
-    if (!mounted) return;
+    _isLoadingData = true;
 
-    setState(() {
-      _savedTopics.addAll(prefs.getStringList('discoveredTopics') ?? []);
+    try {
+      final prefs = await SharedPreferences.getInstance();
 
-      _watchLaterTopics.addAll(prefs.getStringList('watchLaterTopics') ?? []);
+      if (!mounted) return;
 
-      _historyTopics.addAll(prefs.getStringList('discoveryHistory') ?? []);
+      final saved = prefs.getStringList('discoveredTopics') ?? [];
+      final watchLater = prefs.getStringList('watchLaterTopics') ?? [];
+      final history = prefs.getStringList('discoveryHistory') ?? [];
+      final categories = prefs.getStringList('interestCategories') ?? [];
+      final topics = prefs.getStringList('interestTopics') ?? [];
+      final customInterest = prefs.getString('customInterest') ?? '';
 
-      _interestCategories.addAll(
-        prefs.getStringList('interestCategories') ?? [],
-      );
+      setState(() {
+        _savedTopics
+          ..clear()
+          ..addAll(saved);
 
-      _interestTopics.addAll(prefs.getStringList('interestTopics') ?? []);
+        _watchLaterTopics
+          ..clear()
+          ..addAll(watchLater);
 
-      _customInterest = prefs.getString('customInterest') ?? '';
-    });
+        _historyTopics
+          ..clear()
+          ..addAll(history);
+
+        _interestCategories
+          ..clear()
+          ..addAll(categories);
+
+        _interestTopics
+          ..clear()
+          ..addAll(topics);
+
+        _customInterest = customInterest;
+      });
+    } catch (error, stackTrace) {
+      debugPrint('DiscoverPage ma’lumotlarini yuklashda xato: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    } finally {
+      _isLoadingData = false;
+    }
   }
 
   Future<void> _refreshSavedTopics() async {
-    final prefs = await SharedPreferences.getInstance();
+    await _loadData();
+  }
 
+  void _showStorageError() {
     if (!mounted) return;
 
-    setState(() {
-      _savedTopics
-        ..clear()
-        ..addAll(prefs.getStringList('discoveredTopics') ?? []);
-
-      _watchLaterTopics
-        ..clear()
-        ..addAll(prefs.getStringList('watchLaterTopics') ?? []);
-
-      _historyTopics
-        ..clear()
-        ..addAll(prefs.getStringList('discoveryHistory') ?? []);
-    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          tr(
+            'Ma’lumotni saqlashda xatolik yuz berdi. Qayta urinib ko‘ring.',
+            'Не удалось сохранить данные. Попробуйте ещё раз.',
+            'Could not save the data. Please try again.',
+          ),
+        ),
+      ),
+    );
   }
 
   int _recommendationScore(Map<String, dynamic> item) {
@@ -582,55 +621,114 @@ class _DiscoverPageState extends State<DiscoverPage> {
   }
 
   Future<void> _toggleWatchLater(Map<String, dynamic> item) async {
-    final prefs = await SharedPreferences.getInstance();
     final key = item['saveKey'] as String;
 
-    if (!mounted) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
 
-    setState(() {
-      if (_watchLaterTopics.contains(key)) {
-        _watchLaterTopics.remove(key);
+      final updated = Set<String>.from(_watchLaterTopics);
+
+      if (updated.contains(key)) {
+        updated.remove(key);
       } else {
-        _watchLaterTopics.add(key);
+        updated.add(key);
       }
-    });
 
-    await prefs.setStringList('watchLaterTopics', _watchLaterTopics.toList());
+      final success = await prefs.setStringList(
+        'watchLaterTopics',
+        updated.toList(),
+      );
+
+      if (!success) {
+        throw StateError('watchLaterTopics saqlanmadi');
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        _watchLaterTopics
+          ..clear()
+          ..addAll(updated);
+      });
+    } catch (error, stackTrace) {
+      debugPrint('Keyinroq ko‘rish ro‘yxatini saqlashda xato: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      _showStorageError();
+    }
   }
 
   Future<void> _recordHistory(Map<String, dynamic> item) async {
-    final prefs = await SharedPreferences.getInstance();
     final key = item['saveKey'] as String;
 
-    _historyTopics.remove(key);
-    _historyTopics.insert(0, key);
+    try {
+      final prefs = await SharedPreferences.getInstance();
 
-    if (_historyTopics.length > 100) {
-      _historyTopics.removeRange(100, _historyTopics.length);
+      final updated = <String>[
+        key,
+        ..._historyTopics.where((topic) => topic != key),
+      ].take(100).toList();
+
+      final success = await prefs.setStringList('discoveryHistory', updated);
+
+      if (!success) {
+        throw StateError('discoveryHistory saqlanmadi');
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        _historyTopics
+          ..clear()
+          ..addAll(updated);
+      });
+    } catch (error, stackTrace) {
+      debugPrint('Ko‘rish tarixini saqlashda xato: $error');
+      debugPrintStack(stackTrace: stackTrace);
     }
-
-    await prefs.setStringList('discoveryHistory', _historyTopics);
   }
 
   Future<void> _toggleSaved(Map<String, dynamic> item) async {
-    final prefs = await SharedPreferences.getInstance();
     final key = item['saveKey'] as String;
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      final updated = Set<String>.from(_savedTopics);
+
+      if (updated.contains(key)) {
+        updated.remove(key);
+      } else {
+        updated.add(key);
+      }
+
+      final success = await prefs.setStringList(
+        'discoveredTopics',
+        updated.toList(),
+      );
+
+      if (!success) {
+        throw StateError('discoveredTopics saqlanmadi');
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        _savedTopics
+          ..clear()
+          ..addAll(updated);
+      });
+    } catch (error, stackTrace) {
+      debugPrint('Saqlangan mavzularni yozishda xato: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      _showStorageError();
+    }
+  }
+
+  Future<void> _showDetails(Map<String, dynamic> item) async {
+    await _recordHistory(item);
 
     if (!mounted) return;
 
-    setState(() {
-      if (_savedTopics.contains(key)) {
-        _savedTopics.remove(key);
-      } else {
-        _savedTopics.add(key);
-      }
-    });
-
-    await prefs.setStringList('discoveredTopics', _savedTopics.toList());
-  }
-
-  void _showDetails(Map<String, dynamic> item) {
-    _recordHistory(item);
     final color = item['color'] as Color;
 
     showModalBottomSheet(
@@ -702,7 +800,10 @@ class _DiscoverPageState extends State<DiscoverPage> {
                     child: FilledButton.icon(
                       onPressed: () async {
                         await _toggleSaved(item);
-                        refreshSheet(() {});
+
+                        if (context.mounted) {
+                          refreshSheet(() {});
+                        }
                       },
                       icon: Icon(
                         saved
@@ -726,7 +827,10 @@ class _DiscoverPageState extends State<DiscoverPage> {
                     child: OutlinedButton.icon(
                       onPressed: () async {
                         await _toggleWatchLater(item);
-                        refreshSheet(() {});
+
+                        if (context.mounted) {
+                          refreshSheet(() {});
+                        }
                       },
                       icon: Icon(
                         watchLater
@@ -1232,7 +1336,9 @@ class _DiscoverPageState extends State<DiscoverPage> {
                   ),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(18),
-                    onTap: () => _showDetails(item),
+                    onTap: () {
+                      _showDetails(item);
+                    },
                     child: Padding(
                       padding: const EdgeInsets.all(15),
                       child: Row(

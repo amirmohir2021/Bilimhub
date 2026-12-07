@@ -1,36 +1,44 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AppLocalizations {
   AppLocalizations._();
 
-  static final ValueNotifier<String> languageNotifier =
-      ValueNotifier<String>('O‘zbek');
+  static final ValueNotifier<String> languageNotifier = ValueNotifier<String>(
+    'O‘zbek',
+  );
 
   static String get language => languageNotifier.value;
 
   static Future<void> loadSavedLanguage() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString('appLanguage') ?? 'O‘zbek';
+
     languageNotifier.value = _normalizeLanguage(saved);
   }
 
   static Future<void> updateLanguage(String value) async {
     final normalized = _normalizeLanguage(value);
-    languageNotifier.value = normalized;
-
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('appLanguage', normalized);
+
+    final saved = await prefs.setString('appLanguage', normalized);
+
+    if (!saved) {
+      throw Exception('Til sozlamasini saqlab bo‘lmadi.');
+    }
+
+    languageNotifier.value = normalized;
   }
 
   static String _normalizeLanguage(String value) {
     if (value == 'Русский' || value == 'ru') {
       return 'Русский';
     }
+
     if (value == 'English' || value == 'en') {
       return 'English';
     }
+
     return 'O‘zbek';
   }
 

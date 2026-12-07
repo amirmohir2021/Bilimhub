@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../core/localization/app_localizations.dart';
@@ -17,6 +16,8 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int selectedIndex = 0;
 
+  int _discoverRefreshToken = 0;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -26,7 +27,7 @@ class _MainScreenState extends State<MainScreen> {
       builder: (context, language, child) {
         final pages = [
           const HomePage(),
-          const DiscoverPage(),
+          DiscoverPage(refreshToken: _discoverRefreshToken),
           const SimplePage(
             titleKey: 'education',
             subtitleKey: 'education_subtitle',
@@ -41,14 +42,15 @@ class _MainScreenState extends State<MainScreen> {
         ];
 
         return Scaffold(
-          body: IndexedStack(
-            index: selectedIndex,
-            children: pages,
-          ),
+          body: IndexedStack(index: selectedIndex, children: pages),
           bottomNavigationBar: NavigationBar(
             selectedIndex: selectedIndex,
             onDestinationSelected: (index) {
               setState(() {
+                if (index == 1 && selectedIndex != 1) {
+                  _discoverRefreshToken++;
+                }
+
                 selectedIndex = index;
               });
             },

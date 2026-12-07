@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,8 +8,7 @@ class ProfileSettingsPage extends StatefulWidget {
   const ProfileSettingsPage({super.key});
 
   @override
-  State<ProfileSettingsPage> createState() =>
-      _ProfileSettingsPageState();
+  State<ProfileSettingsPage> createState() => _ProfileSettingsPageState();
 }
 
 class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
@@ -146,17 +144,10 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
 
   Widget sectionTitle(String title) {
     return Padding(
-      padding: const EdgeInsets.only(
-        top: 22,
-        bottom: 10,
-        left: 4,
-      ),
+      padding: const EdgeInsets.only(top: 22, bottom: 10, left: 4),
       child: Text(
         title,
-        style: const TextStyle(
-          fontSize: 17,
-          fontWeight: FontWeight.bold,
-        ),
+        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
       ),
     );
   }
@@ -180,10 +171,7 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
   }) {
     return ListTile(
       leading: Icon(icon, color: primaryColor),
-      title: Text(
-        title,
-        style: const TextStyle(fontWeight: FontWeight.w600),
-      ),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(translateOption(value)),
       trailing: const Icon(Icons.chevron_right),
       onTap: () async {
@@ -232,10 +220,7 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
   }) {
     return SwitchListTile(
       secondary: Icon(icon, color: primaryColor),
-      title: Text(
-        title,
-        style: const TextStyle(fontWeight: FontWeight.w500),
-      ),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
       subtitle: Text(subtitle),
       value: value,
       activeThumbColor: primaryColor,
@@ -252,10 +237,7 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
     return SwitchListTile(
       value: value,
       activeThumbColor: primaryColor,
-      title: Text(
-        title,
-        style: const TextStyle(fontWeight: FontWeight.w500),
-      ),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
       subtitle: Text(subtitle),
       onChanged: onChanged,
     );
@@ -314,11 +296,7 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
         const Divider(height: 1),
         privacySwitch(
           icon: Icons.interests_outlined,
-          title: tr(
-            'Qiziqishlarim',
-            'Мои интересы',
-            'My interests',
-          ),
+          title: tr('Qiziqishlarim', 'Мои интересы', 'My interests'),
           subtitle: tr(
             'Qiziqish va tanlangan yo‘nalishlar',
             'Интересы и выбранные направления',
@@ -333,11 +311,7 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
         const Divider(height: 1),
         privacySwitch(
           icon: Icons.folder_open_outlined,
-          title: tr(
-            'Loyihalarim',
-            'Мои проекты',
-            'My projects',
-          ),
+          title: tr('Loyihalarim', 'Мои проекты', 'My projects'),
           subtitle: tr(
             'Yaratgan loyihalaringiz va ishlaringiz',
             'Созданные вами проекты и работы',
@@ -390,22 +364,22 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
         const Divider(height: 1),
         ListTile(
           leading: const Icon(Icons.shield_outlined, color: primaryColor),
-          title: Text(tr(
-            'Maxfiylik va xavfsizlik',
-            'Конфиденциальность и безопасность',
-            'Privacy and safety',
-          )),
-          subtitle: Text(tr(
-            'Bu tanlovlar hozircha qurilmada saqlanadi. Boshqa foydalanuvchilarga ko‘rinishni boshqarish server tizimi ulangandan keyin kuchga kiradi. Bolalar xavfsizligi uchun qo‘shimcha cheklovlar qo‘llanadi.',
-            'Эти настройки пока сохраняются на устройстве. Управление видимостью для других пользователей заработает после подключения сервера. Для безопасности детей будут действовать дополнительные ограничения.',
-            'These settings are currently saved on this device. Visibility controls for other users will take effect after the server is connected. Additional protections will apply for children.',
-          )),
-          onTap: () => showInfo(
+          title: Text(
             tr(
-              'Maxfiylik haqida',
-              'О конфиденциальности',
-              'About privacy',
+              'Maxfiylik va xavfsizlik',
+              'Конфиденциальность и безопасность',
+              'Privacy and safety',
             ),
+          ),
+          subtitle: Text(
+            tr(
+              'Bu tanlovlar hozircha qurilmada saqlanadi. Boshqa foydalanuvchilarga ko‘rinishni boshqarish server tizimi ulangandan keyin kuchga kiradi. Bolalar xavfsizligi uchun qo‘shimcha cheklovlar qo‘llanadi.',
+              'Эти настройки пока сохраняются на устройстве. Управление видимостью для других пользователей заработает после подключения сервера. Для безопасности детей будут действовать дополнительные ограничения.',
+              'These settings are currently saved on this device. Visibility controls for other users will take effect after the server is connected. Additional protections will apply for children.',
+            ),
+          ),
+          onTap: () => showInfo(
+            tr('Maxfiylik haqida', 'О конфиденциальности', 'About privacy'),
             tr(
               'Profilingizni yopiq, cheklangan yoki ochiq holatda saqlashingiz mumkin. Har bir ma’lumot turini alohida boshqarish ham mumkin. Bolalarning shaxsiy ma’lumotlari va xavfsizligi ustuvor hisoblanadi.',
               'Вы можете сделать профиль закрытым, ограниченным или открытым. Каждый тип данных также можно настраивать отдельно. Личные данные и безопасность детей имеют приоритет.',
@@ -426,8 +400,26 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
           value: language,
           options: const ['O‘zbek', 'Русский', 'English'],
           onChanged: (value) async {
-            setState(() => language = value);
-            await AppLocalizations.updateLanguage(value);
+            try {
+              await AppLocalizations.updateLanguage(value);
+
+              if (!mounted) return;
+
+              setState(() {
+                language = value;
+              });
+            } catch (e) {
+              debugPrint('Tilni o‘zgartirishda xatolik: $e');
+
+              if (!mounted) return;
+
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Til sozlamasini saqlab bo‘lmadi.'),
+                  backgroundColor: Colors.red,
+                ),
+              );
+            }
           },
         ),
         const Divider(height: 1),
@@ -460,8 +452,16 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
     return settingsCard(
       children: [
         notificationTile(
-          title: tr('Ta’lim va kurslar', 'Обучение и курсы', 'Learning and courses'),
-          subtitle: tr('Yangi darslar va kurs yangiliklari', 'Новые уроки и новости курсов', 'New lessons and course updates'),
+          title: tr(
+            'Ta’lim va kurslar',
+            'Обучение и курсы',
+            'Learning and courses',
+          ),
+          subtitle: tr(
+            'Yangi darslar va kurs yangiliklari',
+            'Новые уроки и новости курсов',
+            'New lessons and course updates',
+          ),
           value: courseNotifications,
           onChanged: (value) async {
             setState(() => courseNotifications = value);
@@ -470,8 +470,16 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
         ),
         const Divider(height: 1),
         notificationTile(
-          title: tr('Topshiriqlar va imtihonlar', 'Задания и экзамены', 'Tasks and exams'),
-          subtitle: tr('Vazifalar va imtihon muddatlari', 'Задания и сроки экзаменов', 'Task and exam deadlines'),
+          title: tr(
+            'Topshiriqlar va imtihonlar',
+            'Задания и экзамены',
+            'Tasks and exams',
+          ),
+          subtitle: tr(
+            'Vazifalar va imtihon muddatlari',
+            'Задания и сроки экзаменов',
+            'Task and exam deadlines',
+          ),
           value: taskNotifications,
           onChanged: (value) async {
             setState(() => taskNotifications = value);
@@ -481,7 +489,11 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
         const Divider(height: 1),
         notificationTile(
           title: tr('Hamjamiyat', 'Сообщество', 'Community'),
-          subtitle: tr('Loyihalar va muhokamalar', 'Проекты и обсуждения', 'Projects and discussions'),
+          subtitle: tr(
+            'Loyihalar va muhokamalar',
+            'Проекты и обсуждения',
+            'Projects and discussions',
+          ),
           value: communityNotifications,
           onChanged: (value) async {
             setState(() => communityNotifications = value);
@@ -490,8 +502,16 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
         ),
         const Divider(height: 1),
         notificationTile(
-          title: tr('Oila bilan bog‘liq xabarlar', 'Семейные уведомления', 'Family notifications'),
-          subtitle: tr('Ota-ona va farzandga oid xabarlar', 'Сообщения для родителей и детей', 'Parent and child related messages'),
+          title: tr(
+            'Oila bilan bog‘liq xabarlar',
+            'Семейные уведомления',
+            'Family notifications',
+          ),
+          subtitle: tr(
+            'Ota-ona va farzandga oid xabarlar',
+            'Сообщения для родителей и детей',
+            'Parent and child related messages',
+          ),
           value: familyNotifications,
           onChanged: (value) async {
             setState(() => familyNotifications = value);
@@ -500,8 +520,16 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
         ),
         const Divider(height: 1),
         notificationTile(
-          title: tr('Xavfsizlik xabarlari', 'Уведомления безопасности', 'Security notifications'),
-          subtitle: tr('Hisob va xavfsizlik ogohlantirishlari', 'Предупреждения об аккаунте и безопасности', 'Account and security alerts'),
+          title: tr(
+            'Xavfsizlik xabarlari',
+            'Уведомления безопасности',
+            'Security notifications',
+          ),
+          subtitle: tr(
+            'Hisob va xavfsizlik ogohlantirishlari',
+            'Предупреждения об аккаунте и безопасности',
+            'Account and security alerts',
+          ),
           value: securityNotifications,
           onChanged: (value) async {
             setState(() => securityNotifications = value);
@@ -529,11 +557,13 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
         ListTile(
           leading: const Icon(Icons.devices_outlined, color: primaryColor),
           title: Text(tr('Qurilmalarim', 'Мои устройства', 'My devices')),
-          subtitle: Text(tr(
-            'Hisobingizga ulangan qurilmalarni boshqarish',
-            'Управление устройствами, подключёнными к аккаунту',
-            'Manage devices connected to your account',
-          )),
+          subtitle: Text(
+            tr(
+              'Hisobingizga ulangan qurilmalarni boshqarish',
+              'Управление устройствами, подключёнными к аккаунту',
+              'Manage devices connected to your account',
+            ),
+          ),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => showInfo(
             tr('Qurilmalarim', 'Мои устройства', 'My devices'),
@@ -547,15 +577,23 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
         const Divider(height: 1),
         ListTile(
           leading: const Icon(Icons.lock_outline, color: primaryColor),
-          title: Text(tr('Hisobni himoyalash', 'Защита аккаунта', 'Protect account')),
-          subtitle: Text(tr(
-            'Kirish va parol xavfsizligi',
-            'Безопасность входа и пароля',
-            'Login and password security',
-          )),
+          title: Text(
+            tr('Hisobni himoyalash', 'Защита аккаунта', 'Protect account'),
+          ),
+          subtitle: Text(
+            tr(
+              'Kirish va parol xavfsizligi',
+              'Безопасность входа и пароля',
+              'Login and password security',
+            ),
+          ),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => showInfo(
-            tr('Hisob xavfsizligi', 'Безопасность аккаунта', 'Account security'),
+            tr(
+              'Hisob xavfsizligi',
+              'Безопасность аккаунта',
+              'Account security',
+            ),
             tr(
               'SMS orqali tasdiqlash, parolni tiklash va yangi qurilmadan kirishni tasdiqlash autentifikatsiya serveri bilan ulanadi.',
               'Подтверждение по SMS, восстановление пароля и подтверждение входа с нового устройства будут подключены через сервер авторизации.',
@@ -574,11 +612,9 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text(tr(
-          'Profil sozlamalari',
-          'Настройки профиля',
-          'Profile settings',
-        )),
+        title: Text(
+          tr('Profil sozlamalari', 'Настройки профиля', 'Profile settings'),
+        ),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         foregroundColor: colors.onSurface,
         elevation: 0,
@@ -586,30 +622,44 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          sectionTitle(tr('Maxfiylik', 'Конфиденциальность', 'Privacy')),
-          privacySettings(),
+              padding: const EdgeInsets.all(20),
+              children: [
+                sectionTitle(tr('Maxfiylik', 'Конфиденциальность', 'Privacy')),
+                privacySettings(),
 
-          sectionTitle(tr('Til va ko‘rinish', 'Язык и оформление', 'Language and appearance')),
-          languageAndThemeSettings(),
+                sectionTitle(
+                  tr(
+                    'Til va ko‘rinish',
+                    'Язык и оформление',
+                    'Language and appearance',
+                  ),
+                ),
+                languageAndThemeSettings(),
 
-          sectionTitle(tr('Bildirishnomalar', 'Уведомления', 'Notifications')),
-          notificationSettings(),
+                sectionTitle(
+                  tr('Bildirishnomalar', 'Уведомления', 'Notifications'),
+                ),
+                notificationSettings(),
 
-          sectionTitle(tr('Hisob xavfsizligi', 'Безопасность аккаунта', 'Account security')),
-          securitySettings(),
+                sectionTitle(
+                  tr(
+                    'Hisob xavfsizligi',
+                    'Безопасность аккаунта',
+                    'Account security',
+                  ),
+                ),
+                securitySettings(),
 
-          const SizedBox(height: 24),
-          Center(
-            child: Text(
-              'BilimHub • ${tr('Profil sozlamalari', 'Настройки профиля', 'Profile settings')}',
-              style: const TextStyle(color: Colors.grey, fontSize: 12),
+                const SizedBox(height: 24),
+                Center(
+                  child: Text(
+                    'BilimHub • ${tr('Profil sozlamalari', 'Настройки профиля', 'Profile settings')}',
+                    style: const TextStyle(color: Colors.grey, fontSize: 12),
+                  ),
+                ),
+                const SizedBox(height: 20),
+              ],
             ),
-          ),
-          const SizedBox(height: 20),
-        ],
-      ),
     );
   }
 }
