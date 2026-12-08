@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/localization/app_localizations.dart';
+import 'video_player_page.dart';
 
 class VideoLibraryPage extends StatefulWidget {
   const VideoLibraryPage({super.key});
@@ -61,7 +62,8 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         'save': 'Saqlash',
         'saved_status': 'Saqlangan',
         'watched_status': 'Ko‘rilgan',
-        'mark_watched': 'Ko‘rildi deb belgilash',
+        'watch_video': 'Tomosha qilish',
+        'video_coming_soon': 'Bu video uchun haqiqiy manba hali ulanmagan. Video tez orada qo‘shiladi.',
         'clear_history': 'Tarixni tozalash',
         'confirm_clear_history':
             'Barcha ko‘rilgan videolar tarixini tozalamoqchimisiz?',
@@ -70,7 +72,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         'cancel': 'Bekor qilish',
         'clear': 'Tozalash',
         'video_info': 'Video haqida',
-        'sample_notice': 'Bu hozircha video katalogidagi namuna. Haqiqiy videoni tomosha qilish imkoniyati video manbasi ulangandan keyin qo‘shiladi.',
+        'sample_notice': 'Bu hozircha video katalogidagi namuna. Haqiqiy videolar manbasi ulangandan keyin tomosha qilish mumkin bo‘ladi.',
         'age_6_8': '6–8 yosh',
         'age_9_12': '9–12 yosh',
         'age_13_16': '13–16 yosh',
@@ -129,7 +131,9 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         'save': 'Сохранить',
         'saved_status': 'Сохранено',
         'watched_status': 'Просмотрено',
-        'mark_watched': 'Отметить как просмотренное',
+        'watch_video': 'Смотреть видео',
+        'video_coming_soon':
+            'Источник этого видео пока не подключён. Видео появится позже.',
         'clear_history': 'Очистить историю',
         'confirm_clear_history':
             'Вы действительно хотите очистить историю просмотренных видео?',
@@ -138,7 +142,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         'cancel': 'Отмена',
         'clear': 'Очистить',
         'video_info': 'О видео',
-        'sample_notice': 'Пока это пример видеокаталога. Возможность просмотра настоящих видео появится после подключения источника.',
+        'sample_notice': 'Пока это пример видеокаталога. Просмотр настоящих видео станет доступен после подключения источников.',
         'age_6_8': '6–8 лет',
         'age_9_12': '9–12 лет',
         'age_13_16': '13–16 лет',
@@ -201,7 +205,8 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         'save': 'Save',
         'saved_status': 'Saved',
         'watched_status': 'Watched',
-        'mark_watched': 'Mark as watched',
+        'watch_video': 'Watch video',
+        'video_coming_soon': 'A source for this video has not been connected yet. It will be added soon.',
         'clear_history': 'Clear history',
         'confirm_clear_history':
             'Do you want to clear the entire watched videos history?',
@@ -210,7 +215,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         'cancel': 'Cancel',
         'clear': 'Clear',
         'video_info': 'About this video',
-        'sample_notice': 'This is currently a sample video catalogue. Video playback will be available after a video source is connected.',
+        'sample_notice': 'This is currently a sample video catalogue. Real video playback will be available after sources are connected.',
         'age_6_8': 'Ages 6–8',
         'age_9_12': 'Ages 9–12',
         'age_13_16': 'Ages 13–16',
@@ -326,6 +331,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
       'level': 'beginner',
       'icon': Icons.code_rounded,
       'color': Color(0xFF3468F5),
+      'videoUrl': '',
     },
     {
       'id': 'robotics_01',
@@ -342,6 +348,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
       'level': 'beginner',
       'icon': Icons.smart_toy_rounded,
       'color': Color(0xFF0D9488),
+      'videoUrl': '',
     },
     {
       'id': 'math_01',
@@ -357,6 +364,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
       'level': 'beginner',
       'icon': Icons.calculate_rounded,
       'color': Color(0xFF7C3AED),
+      'videoUrl': '',
     },
     {
       'id': 'space_01',
@@ -373,6 +381,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
       'level': 'beginner',
       'icon': Icons.rocket_launch_rounded,
       'color': Color(0xFF2563EB),
+      'videoUrl': '',
     },
     {
       'id': 'nature_01',
@@ -390,6 +399,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
       'level': 'beginner',
       'icon': Icons.eco_rounded,
       'color': Color(0xFF16A34A),
+      'videoUrl': '',
     },
     {
       'id': 'english_01',
@@ -406,6 +416,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
       'level': 'beginner',
       'icon': Icons.language_rounded,
       'color': Color(0xFFEA580C),
+      'videoUrl': '',
     },
     {
       'id': 'design_01',
@@ -421,6 +432,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
       'level': 'beginner',
       'icon': Icons.palette_rounded,
       'color': Color(0xFFDB2777),
+      'videoUrl': '',
     },
     {
       'id': 'science_01',
@@ -437,6 +449,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
       'level': 'intermediate',
       'icon': Icons.science_rounded,
       'color': Color(0xFF0891B2),
+      'videoUrl': '',
     },
     {
       'id': 'flutter_01',
@@ -452,6 +465,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
       'level': 'intermediate',
       'icon': Icons.phone_android_rounded,
       'color': Color(0xFF4F46E5),
+      'videoUrl': '',
     },
     {
       'id': 'geometry_01',
@@ -467,6 +481,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
       'level': 'beginner',
       'icon': Icons.category_rounded,
       'color': Color(0xFF9333EA),
+      'videoUrl': '',
     },
     {
       'id': 'engineering_01',
@@ -483,6 +498,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
       'level': 'intermediate',
       'icon': Icons.precision_manufacturing_rounded,
       'color': Color(0xFF0F766E),
+      'videoUrl': '',
     },
     {
       'id': 'art_01',
@@ -500,6 +516,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
       'level': 'beginner',
       'icon': Icons.brush_rounded,
       'color': Color(0xFFE11D48),
+      'videoUrl': '',
     },
   ];
 
@@ -553,27 +570,6 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
     }
   }
 
-  Future<void> _markAsWatched(String id) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final updated = List<String>.from(_watchedVideos)
-        ..remove(id)
-        ..insert(0, id);
-
-      // Tarix haddan tashqari kattalashib ketmasligi uchun oxirgi 100 ta video saqlanadi.
-      if (updated.length > 100) {
-        updated.removeRange(100, updated.length);
-      }
-
-      final saved = await prefs.setStringList(historyKey, updated);
-      if (!saved || !mounted) return;
-
-      setState(() => _watchedVideos = updated);
-    } catch (_) {
-      if (mounted) _showMessage(tr('not_found_hint'));
-    }
-  }
-
   Future<void> _removeWatched(String id) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -621,6 +617,31 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
     }
   }
 
+  Future<void> _openVideoPlayer(Map<String, dynamic> video) async {
+    final videoUrl = (video['videoUrl'] ?? '').toString().trim();
+
+    if (videoUrl.isEmpty) {
+      _showMessage(tr('video_coming_soon'));
+      return;
+    }
+
+    final result = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => VideoPlayerPage(
+          title: _videoText(video, 'title'),
+          videoUrl: videoUrl,
+          videoId: video['id'] as String,
+        ),
+      ),
+    );
+
+    if (!mounted) return;
+
+    if (result == true) {
+      await _loadData();
+    }
+  }
+
   void _showMessage(String message) {
     if (!mounted) return;
 
@@ -662,10 +683,6 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
 
   Future<void> _showVideoDetails(Map<String, dynamic> video) async {
     final id = video['id'] as String;
-
-    // Video tafsilotlari ochilganda u ko‘rish tarixiga yoziladi.
-    await _markAsWatched(id);
-    if (!mounted) return;
 
     showModalBottomSheet(
       context: context,
@@ -806,22 +823,36 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: FilledButton.icon(
-                            onPressed: () async {
-                              await _markAsWatched(id);
-                              updateSheet(() {});
+                            onPressed: () {
+                              Navigator.pop(sheetContext);
+                              _openVideoPlayer(video);
                             },
-                            icon: Icon(
-                              isWatched ? Icons.check_circle : Icons.done,
-                            ),
-                            label: Text(
-                              isWatched
-                                  ? tr('watched_status')
-                                  : tr('mark_watched'),
-                            ),
+                            icon: const Icon(Icons.play_arrow_rounded),
+                            label: Text(tr('watch_video')),
                           ),
                         ),
                       ],
                     ),
+                    if (isWatched) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.check_circle,
+                            color: Colors.green,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 7),
+                          Text(
+                            tr('watched_status'),
+                            style: const TextStyle(
+                              color: Colors.green,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
