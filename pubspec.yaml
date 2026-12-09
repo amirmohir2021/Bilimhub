@@ -41,6 +41,7 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   supabase_flutter: ^2.18.3
   video_player: ^2.14.1
+  youtube_player_flutter: 10.0.2
 
 dev_dependencies:
   flutter_test:

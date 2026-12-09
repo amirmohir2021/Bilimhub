@@ -1,7 +1,9 @@
-
 enum VideoSourceType { bilimHub, youtube }
 
 enum VideoPublicationStatus { draft, review, approved, published, archived }
+
+/// Videoning asl tili.
+enum VideoLanguage { uz, ru, en }
 
 class VideoContent {
   final String id;
@@ -18,6 +20,9 @@ class VideoContent {
   final String age;
   final int duration;
   final String level;
+
+  /// Videoning asl tili: uz, ru yoki en.
+  final VideoLanguage language;
 
   final VideoSourceType sourceType;
   final String? sourceUrl;
@@ -40,6 +45,7 @@ class VideoContent {
     required this.age,
     required this.duration,
     required this.level,
+    this.language = VideoLanguage.uz,
     this.sourceType = VideoSourceType.bilimHub,
     this.sourceUrl,
     this.thumbnailUrl,
@@ -99,6 +105,7 @@ class VideoContent {
       'age': age,
       'duration': duration,
       'level': level,
+      'language': language.name,
       'sourceType': sourceType.name,
       'sourceUrl': sourceUrl,
       'thumbnailUrl': thumbnailUrl,
@@ -123,6 +130,7 @@ class VideoContent {
       age: (map['age'] ?? '9_12').toString(),
       duration: _parseInt(map['duration']),
       level: (map['level'] ?? 'beginner').toString(),
+      language: _parseLanguage(map['language']),
       sourceType: _parseSourceType(map['sourceType'], oldVideoUrl),
       sourceUrl: _nullableString(map['sourceUrl'] ?? oldVideoUrl),
       thumbnailUrl: _nullableString(map['thumbnailUrl']),
@@ -130,6 +138,17 @@ class VideoContent {
       createdAt: _parseDate(map['createdAt']) ?? DateTime.now(),
       publishedAt: _parseDate(map['publishedAt']),
     );
+  }
+
+  static VideoLanguage _parseLanguage(dynamic value) {
+    for (final language in VideoLanguage.values) {
+      if (language.name == value) {
+        return language;
+      }
+    }
+
+    // Eski videolar uchun standart til.
+    return VideoLanguage.uz;
   }
 
   static int _parseInt(dynamic value) {
@@ -151,7 +170,6 @@ class VideoContent {
     if (value == 'youtube') return VideoSourceType.youtube;
     if (value == 'bilimHub') return VideoSourceType.bilimHub;
 
-    // Eski videoUrl maydoni bilan moslik.
     if (oldVideoUrl.contains('youtube.com') ||
         oldVideoUrl.contains('youtu.be')) {
       return VideoSourceType.youtube;
@@ -165,7 +183,6 @@ class VideoContent {
       if (status.name == value) return status;
     }
 
-    // Eski katalogdagi videolarni yashirib qo‘ymaslik uchun.
     return VideoPublicationStatus.published;
   }
 }

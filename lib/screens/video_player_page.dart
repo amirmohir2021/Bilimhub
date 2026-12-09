@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
+import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
 class VideoPlayerPage extends StatefulWidget {
   final String title;
@@ -22,16 +25,27 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
   static const Color primaryColor = Color(0xFF3468F5);
   static const String historyKey = 'bilimhub_video_history';
 
-  late VideoPlayerController _controller;
+  VideoPlayerController? _mp4Controller;
+  YoutubePlayerController? _youtubeController;
+
+  StreamSubscription<YoutubeVideoState>? _youtubePositionSubscription;
+  StreamSubscription<YoutubePlayerValue>? _youtubeValueSubscription;
 
   bool _isInitialized = false;
   bool _hasError = false;
   bool _isSaving = false;
   bool _isCompleted = false;
+  bool _isClosing = false;
+  bool _youtubeIsPlaying = false;
 
   int _lastSavedSecond = -1;
 
+  Duration _youtubePosition = Duration.zero;
+  Duration _youtubeDuration = Duration.zero;
+
   String get _progressKey => 'bilimhub_video_progress_${widget.videoId}';
+
+  bool get _isYouTube => _extractYouTubeVideoId(widget.videoUrl) != null;
 
   @override
   void initState() {
@@ -39,54 +53,192 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     _initializePlayer();
   }
 
+  String? _extractYouTubeVideoId(String url) {
+    final uri = Uri.tryParse(url.trim());
+
+    if (uri == null || !uri.hasScheme) return null;
+
+    final host = uri.host.toLowerCase();
+
+    final isYouTubeHost =
+        host == 'youtu.be' ||
+        host.endsWith('.youtu.be') ||
+        host == 'youtube.com' ||
+        host.endsWith('.youtube.com') ||
+        host == 'youtube-nocookie.com' ||
+        host.endsWith('.youtube-nocookie.com');
+
+    if (!isYouTubeHost) return null;
+
+    String? videoId;
+
+    if (host == 'youtu.be' || host.endsWith('.youtu.be')) {
+      if (uri.pathSegments.isNotEmpty) {
+        videoId = uri.pathSegments.first;
+      }
+    } else if (uri.pathSegments.isNotEmpty) {
+      final firstSegment = uri.pathSegments.first;
+
+      if (firstSegment == 'watch') {
+        videoId = uri.queryParameters['v'];
+      } else if (['embed', 'shorts', 'live', 'v'].contains(firstSegment) &&
+          uri.pathSegments.length > 1) {
+        videoId = uri.pathSegments[1];
+      }
+    } else {
+      videoId = uri.queryParameters['v'];
+    }
+
+    if (videoId == null || !RegExp(r'^[a-zA-Z0-9_-]{11}$').hasMatch(videoId)) {
+      return null;
+    }
+
+    return videoId;
+  }
+
   Future<void> _initializePlayer() async {
     try {
-      final uri = Uri.parse(widget.videoUrl);
-
-      if (!uri.hasScheme || (uri.scheme != 'https' && uri.scheme != 'http')) {
-        throw Exception('Video manzili noto‘g‘ri.');
+      if (_isYouTube) {
+        await _initializeYouTube();
+      } else {
+        await _initializeMp4();
       }
-
-      _controller = VideoPlayerController.networkUrl(uri);
-
-      await _controller.initialize();
-
-      if (!mounted) return;
-
-      _controller.addListener(_videoListener);
-
-      final preferences = await SharedPreferences.getInstance();
-      final savedPosition = preferences.getInt(_progressKey) ?? 0;
-
-      final duration = _controller.value.duration;
-      final savedDuration = Duration(seconds: savedPosition);
-
-      if (savedPosition > 0 &&
-          savedDuration < duration &&
-          duration.inSeconds - savedPosition > 2) {
-        await _controller.seekTo(savedDuration);
-      }
-
-      if (!mounted) return;
-
-      setState(() {
-        _isInitialized = true;
-      });
-
-      await _controller.play();
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
 
       setState(() {
         _hasError = true;
+        _isInitialized = false;
       });
     }
   }
 
-  void _videoListener() {
-    if (!_controller.value.isInitialized) return;
+  Future<void> _initializeMp4() async {
+    final uri = Uri.tryParse(widget.videoUrl.trim());
 
-    final value = _controller.value;
+    if (uri == null ||
+        !uri.hasScheme ||
+        (uri.scheme != 'https' && uri.scheme != 'http')) {
+      throw Exception('Video manzili noto‘g‘ri.');
+    }
+
+    final controller = VideoPlayerController.networkUrl(uri);
+    _mp4Controller = controller;
+
+    await controller.initialize();
+
+    if (!mounted) return;
+
+    controller.addListener(_videoListener);
+
+    final preferences = await SharedPreferences.getInstance();
+    final savedPosition = preferences.getInt(_progressKey) ?? 0;
+
+    final duration = controller.value.duration;
+    final savedDuration = Duration(seconds: savedPosition);
+
+    if (savedPosition > 0 &&
+        savedDuration < duration &&
+        duration.inSeconds - savedPosition > 2) {
+      await controller.seekTo(savedDuration);
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      _isInitialized = true;
+      _hasError = false;
+    });
+
+    await controller.play();
+  }
+
+  Future<void> _initializeYouTube() async {
+    final videoId = _extractYouTubeVideoId(widget.videoUrl);
+
+    if (videoId == null) {
+      throw Exception('YouTube video havolasi noto‘g‘ri.');
+    }
+
+    final preferences = await SharedPreferences.getInstance();
+    final savedPosition = preferences.getInt(_progressKey) ?? 0;
+
+    final controller = YoutubePlayerController.fromVideoId(
+      videoId: videoId,
+      autoPlay: true,
+      startSeconds: savedPosition > 0 ? savedPosition.toDouble() : null,
+      params: const YoutubePlayerParams(
+        showControls: true,
+        showFullscreenButton: true,
+        strictRelatedVideos: true,
+        privacyEnhancedMode: true,
+        interfaceLanguage: 'uz',
+        videoStateUpdateInterval: 500,
+      ),
+    );
+
+    _youtubeController = controller;
+
+    _youtubePositionSubscription = controller.videoStateStream.listen(
+      _onYoutubePositionChanged,
+    );
+
+    _youtubeValueSubscription = controller.stream.listen(
+      _onYoutubeValueChanged,
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      _isInitialized = true;
+      _hasError = false;
+    });
+  }
+
+  void _onYoutubePositionChanged(YoutubeVideoState state) {
+    _youtubePosition = state.position;
+
+    if (_youtubePosition.inSeconds != _lastSavedSecond) {
+      _lastSavedSecond = _youtubePosition.inSeconds;
+      _saveProgress(_youtubePosition.inSeconds);
+    }
+
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  void _onYoutubeValueChanged(YoutubePlayerValue value) {
+    _youtubeDuration = value.metaData.duration;
+    _youtubeIsPlaying = value.playerState == PlayerState.playing;
+
+    if (value.hasError) {
+      if (mounted && !_hasError) {
+        setState(() {
+          _hasError = true;
+        });
+      }
+      return;
+    }
+
+    if (value.playerState == PlayerState.ended && !_isCompleted) {
+      _isCompleted = true;
+      _completeVideo();
+    }
+
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  void _videoListener() {
+    final controller = _mp4Controller;
+
+    if (controller == null || !controller.value.isInitialized) {
+      return;
+    }
+
+    final value = controller.value;
 
     if (value.hasError) {
       if (mounted && !_hasError) {
@@ -123,7 +275,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
       final preferences = await SharedPreferences.getInstance();
       await preferences.setInt(_progressKey, seconds);
     } catch (_) {
-      // Saqlashdagi vaqtinchalik xato ijroga xalaqit bermaydi.
+      // Saqlashdagi xato ijroga xalaqit bermaydi.
     } finally {
       _isSaving = false;
     }
@@ -142,46 +294,101 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
 
       await preferences.remove(_progressKey);
     } catch (_) {
-      // Tarixni saqlashdagi xato ijroni to‘xtatmaydi.
+      // Tarixni saqlashdagi xato ijroga xalaqit bermaydi.
+    }
+
+    if (mounted) {
+      setState(() {});
     }
   }
 
+  Duration get _currentPosition {
+    if (_isYouTube) return _youtubePosition;
+
+    return _mp4Controller?.value.position ?? Duration.zero;
+  }
+
+  Duration get _currentDuration {
+    if (_isYouTube) return _youtubeDuration;
+
+    return _mp4Controller?.value.duration ?? Duration.zero;
+  }
+
+  bool get _isPlaying {
+    if (_isYouTube) return _youtubeIsPlaying;
+
+    return _mp4Controller?.value.isPlaying ?? false;
+  }
+
   Future<void> _togglePlayback() async {
-    if (!_isInitialized) return;
+    if (!_isInitialized || _hasError) return;
 
-    if (_controller.value.isPlaying) {
-      await _controller.pause();
-    } else {
-      if (_controller.value.isCompleted) {
-        await _controller.seekTo(Duration.zero);
-        _isCompleted = false;
+    if (_isYouTube) {
+      final controller = _youtubeController;
+      if (controller == null) return;
+
+      if (_youtubeIsPlaying) {
+        await controller.pauseVideo();
+      } else {
+        if (_isCompleted) {
+          await controller.seekTo(seconds: 0);
+          _isCompleted = false;
+        }
+
+        await controller.playVideo();
       }
+    } else {
+      final controller = _mp4Controller;
+      if (controller == null) return;
 
-      await _controller.play();
+      if (controller.value.isPlaying) {
+        await controller.pause();
+      } else {
+        if (controller.value.isCompleted) {
+          await controller.seekTo(Duration.zero);
+          _isCompleted = false;
+        }
+
+        await controller.play();
+      }
+    }
+
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  Future<void> _seekTo(Duration position) async {
+    final duration = _currentDuration;
+
+    var newPosition = position;
+
+    if (newPosition < Duration.zero) {
+      newPosition = Duration.zero;
+    }
+
+    if (duration > Duration.zero && newPosition > duration) {
+      newPosition = duration;
+    }
+
+    if (_isYouTube) {
+      await _youtubeController?.seekTo(
+        seconds: newPosition.inMilliseconds / 1000,
+        allowSeekAhead: true,
+      );
+    } else {
+      await _mp4Controller?.seekTo(newPosition);
+    }
+
+    if (newPosition < duration) {
+      _isCompleted = false;
     }
   }
 
   Future<void> _seekRelative(int seconds) async {
     if (!_isInitialized) return;
 
-    final currentPosition = _controller.value.position;
-    final duration = _controller.value.duration;
-
-    var newPosition = currentPosition + Duration(seconds: seconds);
-
-    if (newPosition < Duration.zero) {
-      newPosition = Duration.zero;
-    }
-
-    if (newPosition > duration) {
-      newPosition = duration;
-    }
-
-    await _controller.seekTo(newPosition);
-
-    if (newPosition < duration) {
-      _isCompleted = false;
-    }
+    await _seekTo(_currentPosition + Duration(seconds: seconds));
   }
 
   String _formatDuration(Duration duration) {
@@ -200,8 +407,24 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
   }
 
   Future<void> _closePlayer() async {
-    if (_isInitialized) {
-      await _saveProgress(_controller.value.position.inSeconds);
+    if (_isClosing) return;
+
+    _isClosing = true;
+
+    if (_isInitialized && !_isCompleted) {
+      if (_isYouTube) {
+        try {
+          final position = await _youtubeController?.currentTime;
+
+          if (position != null) {
+            await _saveProgress(position.floor());
+          }
+        } catch (_) {
+          await _saveProgress(_youtubePosition.inSeconds);
+        }
+      } else {
+        await _saveProgress(_currentPosition.inSeconds);
+      }
     }
 
     if (!mounted) return;
@@ -209,13 +432,53 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     Navigator.of(context).pop(_isCompleted);
   }
 
-  @override
-  void dispose() {
-    if (_isInitialized) {
-      _controller.removeListener(_videoListener);
+  Future<void> _retry() async {
+    final oldMp4 = _mp4Controller;
+    final oldYouTube = _youtubeController;
+
+    oldMp4?.removeListener(_videoListener);
+    await oldMp4?.dispose();
+
+    await _youtubePositionSubscription?.cancel();
+    await _youtubeValueSubscription?.cancel();
+
+    if (oldYouTube != null) {
+      await oldYouTube.close();
     }
 
-    _controller.dispose();
+    _mp4Controller = null;
+    _youtubeController = null;
+    _youtubePositionSubscription = null;
+    _youtubeValueSubscription = null;
+
+    _lastSavedSecond = -1;
+    _youtubePosition = Duration.zero;
+    _youtubeDuration = Duration.zero;
+    _youtubeIsPlaying = false;
+    _isCompleted = false;
+    _isInitialized = false;
+    _hasError = false;
+
+    if (mounted) {
+      setState(() {});
+    }
+
+    await _initializePlayer();
+  }
+
+  @override
+  void dispose() {
+    _mp4Controller?.removeListener(_videoListener);
+    _mp4Controller?.dispose();
+
+    _youtubePositionSubscription?.cancel();
+    _youtubeValueSubscription?.cancel();
+
+    final youtubeController = _youtubeController;
+    if (youtubeController != null) {
+      unawaited(youtubeController.close());
+    }
+
     super.dispose();
   }
 
@@ -270,20 +533,14 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Internet aloqasini va video manzilini tekshiring.',
+                'Internet aloqasini, video manzilini va '
+                'YouTube videoning joylashtirishga ruxsatini tekshiring.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.black54),
               ),
               const SizedBox(height: 20),
               ElevatedButton.icon(
-                onPressed: () {
-                  setState(() {
-                    _hasError = false;
-                    _isInitialized = false;
-                  });
-
-                  _initializePlayer();
-                },
+                onPressed: _retry,
                 icon: const Icon(Icons.refresh),
                 label: const Text('Qayta urinish'),
               ),
@@ -306,7 +563,17 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
       );
     }
 
-    final value = _controller.value;
+    final duration = _currentDuration;
+    final position = _currentPosition;
+
+    final maxMilliseconds = duration.inMilliseconds > 0
+        ? duration.inMilliseconds.toDouble()
+        : 1.0;
+
+    final currentMilliseconds = position.inMilliseconds.toDouble().clamp(
+      0.0,
+      maxMilliseconds,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -314,10 +581,20 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
         const SizedBox(height: 12),
 
         AspectRatio(
-          aspectRatio: value.aspectRatio > 0 ? value.aspectRatio : 16 / 9,
+          aspectRatio: 16 / 9,
           child: Container(
             color: Colors.black,
-            child: VideoPlayer(_controller),
+            child: _isYouTube
+                ? YoutubePlayer(
+                    controller: _youtubeController!,
+                    autoFullScreen: true,
+                  )
+                : AspectRatio(
+                    aspectRatio: _mp4Controller!.value.aspectRatio > 0
+                        ? _mp4Controller!.value.aspectRatio
+                        : 16 / 9,
+                    child: VideoPlayer(_mp4Controller!),
+                  ),
           ),
         ),
 
@@ -334,7 +611,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
           child: Row(
             children: [
               Text(
-                _formatDuration(value.position),
+                _formatDuration(position),
                 style: const TextStyle(fontSize: 12, color: Colors.black54),
               ),
               Expanded(
@@ -342,23 +619,17 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                   activeColor: primaryColor,
                   inactiveColor: Colors.black12,
                   min: 0,
-                  max: value.duration.inMilliseconds.toDouble().clamp(
-                    1,
-                    double.infinity,
-                  ),
-                  value: value.position.inMilliseconds.toDouble().clamp(
-                    0,
-                    value.duration.inMilliseconds.toDouble(),
-                  ),
-                  onChanged: (position) {
-                    _controller.seekTo(
-                      Duration(milliseconds: position.round()),
-                    );
-                  },
+                  max: maxMilliseconds,
+                  value: currentMilliseconds,
+                  onChanged: duration > Duration.zero
+                      ? (value) {
+                          _seekTo(Duration(milliseconds: value.round()));
+                        }
+                      : null,
                 ),
               ),
               Text(
-                _formatDuration(value.duration),
+                _formatDuration(duration),
                 style: const TextStyle(fontSize: 12, color: Colors.black54),
               ),
             ],
@@ -384,7 +655,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
               child: IconButton(
                 onPressed: _togglePlayback,
                 icon: Icon(
-                  value.isPlaying ? Icons.pause : Icons.play_arrow,
+                  _isPlaying ? Icons.pause : Icons.play_arrow,
                   color: Colors.white,
                 ),
                 iconSize: 36,

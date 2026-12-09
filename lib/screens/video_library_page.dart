@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/localization/app_localizations.dart';
+import '../models/video_content.dart';
+import '../services/video_content_service.dart';
 import 'video_player_page.dart';
 
 class VideoLibraryPage extends StatefulWidget {
@@ -17,14 +19,17 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
   static const String savedKey = 'bilimhub_saved_videos';
   static const String historyKey = 'bilimhub_video_history';
 
+  final VideoContentService _videoService = VideoContentService();
   final TextEditingController _searchController = TextEditingController();
 
+  List<VideoContent> _videos = [];
   List<String> _savedVideos = [];
   List<String> _watchedVideos = [];
 
   String _selectedAge = 'all';
   String _selectedCategory = 'all';
   String _selectedTab = 'all';
+  String _selectedVideoLanguage = 'all';
 
   bool _isLoading = true;
 
@@ -38,7 +43,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
   }
 
   String tr(String key) {
-    final translations = <String, Map<String, String>>{
+    const translations = <String, Map<String, String>>{
       'uz': {
         'page_title': 'Video kutubxonasi',
         'header_title': 'BilimHub Video kutubxonasi',
@@ -55,15 +60,16 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         'search_hint': 'Video yoki mavzuni qidiring...',
         'video_topics': 'Video mavzulari',
         'not_found': 'Hozircha video topilmadi',
-        'not_found_hint': 'Boshqa yo‘nalish yoki qidiruv so‘zini tanlang.',
+        'not_found_hint': 'Bu bo‘limda hali nashr qilingan videolar yo‘q yoki qidiruvga mos video topilmadi.',
         'minutes': 'daqiqa',
         'beginner': 'Boshlang‘ich',
         'intermediate': 'O‘rta',
+        'advanced': 'Yuqori',
         'save': 'Saqlash',
         'saved_status': 'Saqlangan',
         'watched_status': 'Ko‘rilgan',
         'watch_video': 'Tomosha qilish',
-        'video_coming_soon': 'Bu video uchun haqiqiy manba hali ulanmagan. Video tez orada qo‘shiladi.',
+        'video_coming_soon': 'Bu video uchun haqiqiy manba ulanmagan.',
         'clear_history': 'Tarixni tozalash',
         'confirm_clear_history':
             'Barcha ko‘rilgan videolar tarixini tozalamoqchimisiz?',
@@ -72,7 +78,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         'cancel': 'Bekor qilish',
         'clear': 'Tozalash',
         'video_info': 'Video haqida',
-        'sample_notice': 'Bu hozircha video katalogidagi namuna. Haqiqiy videolar manbasi ulangandan keyin tomosha qilish mumkin bo‘ladi.',
+        'source_ready': 'Video manbasi ulangan. Tomosha qilish mumkin.',
         'age_6_8': '6–8 yosh',
         'age_9_12': '9–12 yosh',
         'age_13_16': '13–16 yosh',
@@ -83,31 +89,17 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         'language': 'Til',
         'art': 'San’at',
         'engineering': 'Muhandislik',
+        'business': 'Biznes',
+        'sport': 'Sport',
+        'music': 'Musiqa',
+        'society': 'Jamiyat',
+        'life_skills': 'Hayotiy ko‘nikmalar',
         'count': 'ta',
-        'python_title': 'Python dasturlashga kirish',
-        'python_desc': 'Dasturlash nima ekanini va Python yordamida ilk dasturingizni qanday yaratishni o‘rganing.',
-        'robot_title': 'Robototexnika olamiga sayohat',
-        'robot_desc': 'Robotlar qanday ishlashi va ularning kundalik hayotdagi vazifalari bilan tanishing.',
-        'math_title': 'Matematikaning qiziqarli sirlari',
-        'math_desc': 'Sonlar, mantiqiy savollar va kundalik hayotdagi matematik qoidalarni o‘rganing.',
-        'space_title': 'Koinot va sayyoralar',
-        'space_desc': 'Quyosh tizimi, sayyoralar va yulduzlar haqida qiziqarli ma’lumotlar.',
-        'nature_title': 'Tabiatni asraylik',
-        'nature_desc': 'Atrof-muhitni muhofaza qilish va tabiatga g‘amxo‘rlik qilishni o‘rganing.',
-        'english_title': 'Ingliz tilidagi ilk so‘zlar',
-        'english_desc': 'Kundalik hayotda ishlatiladigan inglizcha so‘z va iboralarni o‘rganing.',
-        'design_title': 'Dizayn va ijodkorlik',
-        'design_desc': 'Ranglar, shakllar va oddiy dizayn qoidalari orqali ijodiy fikrlashni rivojlantiring.',
-        'science_title': 'Oddiy ilmiy tajribalar',
-        'science_desc': 'Tabiat hodisalarini tushunishga yordam beradigan xavfsiz tajribalar bilan tanishing.',
-        'flutter_title': 'Mobil ilovalar qanday yaratiladi?',
-        'flutter_desc': 'Flutter va dasturlash yordamida mobil ilovalar yaratish jarayoni bilan tanishing.',
-        'geometry_title': 'Geometrik shakllar',
-        'geometry_desc': 'Uchburchak, kvadrat, doira va boshqa shakllarni kundalik hayotdan misollar orqali o‘rganing.',
-        'engineering_title': 'Muhandislik va ixtirolar',
-        'engineering_desc': 'Insonlar yaratgan foydali ixtirolar va muhandislik yechimlari haqida bilib oling.',
-        'art_title': 'Rasm chizishni o‘rganamiz',
-        'art_desc': 'Oddiy shakllardan foydalanib rasm chizish va tasavvurni rivojlantirish.',
+        'video_language': 'Video tili',
+        'all_languages': 'Barcha tillar',
+        'uzbek_language': 'O‘zbekcha',
+        'russian_language': 'Ruscha',
+        'english_language': 'Inglizcha',
       },
       'ru': {
         'page_title': 'Видеотека',
@@ -124,16 +116,16 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         'search_hint': 'Поиск видео или темы...',
         'video_topics': 'Видеотемы',
         'not_found': 'Видео пока не найдено',
-        'not_found_hint': 'Выберите другое направление или измените запрос.',
+        'not_found_hint': 'В этом разделе пока нет опубликованных видео или совпадений по запросу.',
         'minutes': 'минут',
         'beginner': 'Начальный',
         'intermediate': 'Средний',
+        'advanced': 'Продвинутый',
         'save': 'Сохранить',
         'saved_status': 'Сохранено',
         'watched_status': 'Просмотрено',
         'watch_video': 'Смотреть видео',
-        'video_coming_soon':
-            'Источник этого видео пока не подключён. Видео появится позже.',
+        'video_coming_soon': 'Источник этого видео ещё не подключён.',
         'clear_history': 'Очистить историю',
         'confirm_clear_history':
             'Вы действительно хотите очистить историю просмотренных видео?',
@@ -142,7 +134,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         'cancel': 'Отмена',
         'clear': 'Очистить',
         'video_info': 'О видео',
-        'sample_notice': 'Пока это пример видеокаталога. Просмотр настоящих видео станет доступен после подключения источников.',
+        'source_ready': 'Источник видео подключён. Можно смотреть.',
         'age_6_8': '6–8 лет',
         'age_9_12': '9–12 лет',
         'age_13_16': '13–16 лет',
@@ -153,35 +145,17 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         'language': 'Язык',
         'art': 'Искусство',
         'engineering': 'Инженерия',
+        'business': 'Бизнес',
+        'sport': 'Спорт',
+        'music': 'Музыка',
+        'society': 'Общество',
+        'life_skills': 'Жизненные навыки',
         'count': 'шт.',
-        'python_title': 'Введение в программирование на Python',
-        'python_desc': 'Узнайте, что такое программирование и как создать свою первую программу на Python.',
-        'robot_title': 'Путешествие в мир робототехники',
-        'robot_desc': 'Познакомьтесь с принципами работы роботов и их применением в повседневной жизни.',
-        'math_title': 'Увлекательные секреты математики',
-        'math_desc': 'Изучайте числа, логические задачи и математические правила повседневной жизни.',
-        'space_title': 'Космос и планеты',
-        'space_desc':
-            'Интересные сведения о Солнечной системе, планетах и звёздах.',
-        'nature_title': 'Берегите природу',
-        'nature_desc':
-            'Узнайте, как защищать окружающую среду и заботиться о природе.',
-        'english_title': 'Первые английские слова',
-        'english_desc': 'Изучайте английские слова и выражения, используемые в повседневной жизни.',
-        'design_title': 'Дизайн и творчество',
-        'design_desc': 'Развивайте творческое мышление с помощью цветов, форм и простых правил дизайна.',
-        'science_title': 'Простые научные эксперименты',
-        'science_desc': 'Познакомьтесь с безопасными экспериментами, помогающими понять явления природы.',
-        'flutter_title': 'Как создаются мобильные приложения?',
-        'flutter_desc': 'Познакомьтесь с созданием мобильных приложений с помощью Flutter и программирования.',
-        'geometry_title': 'Геометрические фигуры',
-        'geometry_desc': 'Изучайте треугольники, квадраты, круги и другие фигуры на примерах из жизни.',
-        'engineering_title': 'Инженерия и изобретения',
-        'engineering_desc':
-            'Узнайте о полезных изобретениях и инженерных решениях.',
-        'art_title': 'Учимся рисовать',
-        'art_desc':
-            'Развивайте воображение и учитесь рисовать с помощью простых форм.',
+        'video_language': 'Язык видео',
+        'all_languages': 'Все языки',
+        'uzbek_language': 'Узбекский',
+        'russian_language': 'Русский',
+        'english_language': 'Английский',
       },
       'en': {
         'page_title': 'Video Library',
@@ -198,15 +172,17 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         'search_hint': 'Search videos or topics...',
         'video_topics': 'Video topics',
         'not_found': 'No videos found',
-        'not_found_hint': 'Choose another category or change your search.',
+        'not_found_hint': 'There are no published videos yet, or no videos match your search.',
         'minutes': 'minutes',
         'beginner': 'Beginner',
         'intermediate': 'Intermediate',
+        'advanced': 'Advanced',
         'save': 'Save',
         'saved_status': 'Saved',
         'watched_status': 'Watched',
         'watch_video': 'Watch video',
-        'video_coming_soon': 'A source for this video has not been connected yet. It will be added soon.',
+        'video_coming_soon':
+            'A source for this video has not been connected yet.',
         'clear_history': 'Clear history',
         'confirm_clear_history':
             'Do you want to clear the entire watched videos history?',
@@ -215,7 +191,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         'cancel': 'Cancel',
         'clear': 'Clear',
         'video_info': 'About this video',
-        'sample_notice': 'This is currently a sample video catalogue. Real video playback will be available after sources are connected.',
+        'source_ready': 'Video source is connected. Ready to watch.',
         'age_6_8': 'Ages 6–8',
         'age_9_12': 'Ages 9–12',
         'age_13_16': 'Ages 13–16',
@@ -226,41 +202,40 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         'language': 'Languages',
         'art': 'Art',
         'engineering': 'Engineering',
+        'business': 'Business',
+        'sport': 'Sports',
+        'music': 'Music',
+        'society': 'Society',
+        'life_skills': 'Life skills',
         'count': 'items',
-        'python_title': 'Introduction to Python programming',
-        'python_desc': 'Learn what programming is and how to create your first program using Python.',
-        'robot_title': 'A journey into robotics',
-        'robot_desc':
-            'Discover how robots work and how they are used in everyday life.',
-        'math_title': 'Interesting secrets of mathematics',
-        'math_desc': 'Explore numbers, logic puzzles and mathematical rules in everyday life.',
-        'space_title': 'Space and planets',
-        'space_desc': 'Discover interesting facts about the Solar System, planets and stars.',
-        'nature_title': 'Let’s protect nature',
-        'nature_desc':
-            'Learn how to protect the environment and care for nature.',
-        'english_title': 'First English words',
-        'english_desc':
-            'Learn English words and phrases used in everyday life.',
-        'design_title': 'Design and creativity',
-        'design_desc': 'Develop creative thinking through colors, shapes and basic design principles.',
-        'science_title': 'Simple science experiments',
-        'science_desc':
-            'Explore safe experiments that help explain natural phenomena.',
-        'flutter_title': 'How are mobile apps created?',
-        'flutter_desc': 'Discover how mobile applications are built with Flutter and programming.',
-        'geometry_title': 'Geometric shapes',
-        'geometry_desc': 'Learn about triangles, squares, circles and other shapes through everyday examples.',
-        'engineering_title': 'Engineering and inventions',
-        'engineering_desc': 'Learn about useful inventions and engineering solutions created by people.',
-        'art_title': 'Let’s learn to draw',
-        'art_desc':
-            'Develop your imagination and learn to draw using simple shapes.',
+        'video_language': 'Video language',
+        'all_languages': 'All languages',
+        'uzbek_language': 'Uzbek',
+        'russian_language': 'Russian',
+        'english_language': 'English',
       },
     };
 
     return translations[_language]?[key] ?? translations['uz']?[key] ?? key;
   }
+
+  final List<String> _ages = ['all', '6_8', '9_12', '13_16'];
+
+  final List<String> _categories = [
+    'all',
+    'it',
+    'math',
+    'nature',
+    'science',
+    'language',
+    'art',
+    'engineering',
+    'business',
+    'sport',
+    'music',
+    'society',
+    'life_skills',
+  ];
 
   String _ageLabel(String age) {
     switch (age) {
@@ -291,234 +266,85 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
         return tr('art');
       case 'engineering':
         return tr('engineering');
+      case 'business':
+        return tr('business');
+      case 'sport':
+        return tr('sport');
+      case 'music':
+        return tr('music');
+      case 'society':
+        return tr('society');
+      case 'life_skills':
+        return tr('life_skills');
       default:
         return tr('all');
     }
   }
 
-  String _videoText(Map<String, dynamic> video, String field) {
-    final languageField = '${field}_$_language';
-    final uzbekField = '${field}_uz';
-
-    return (video[languageField] ?? video[uzbekField]).toString();
+  Color _videoColor(String category) {
+    switch (category) {
+      case 'it':
+        return const Color(0xFF3468F5);
+      case 'engineering':
+        return const Color(0xFF0D9488);
+      case 'math':
+        return const Color(0xFF7C3AED);
+      case 'science':
+        return const Color(0xFF0891B2);
+      case 'nature':
+        return const Color(0xFF16A34A);
+      case 'language':
+        return const Color(0xFFEA580C);
+      case 'art':
+        return const Color(0xFFDB2777);
+      case 'business':
+        return const Color(0xFFCA8A04);
+      case 'sport':
+        return const Color(0xFFDC2626);
+      case 'music':
+        return const Color(0xFF9333EA);
+      default:
+        return const Color(0xFF64748B);
+    }
   }
 
-  final List<String> _ages = ['all', '6_8', '9_12', '13_16'];
+  IconData _videoIcon(String category) {
+    switch (category) {
+      case 'it':
+        return Icons.code_rounded;
+      case 'engineering':
+        return Icons.precision_manufacturing_rounded;
+      case 'math':
+        return Icons.calculate_rounded;
+      case 'science':
+        return Icons.science_rounded;
+      case 'nature':
+        return Icons.eco_rounded;
+      case 'language':
+        return Icons.language_rounded;
+      case 'art':
+        return Icons.palette_rounded;
+      case 'business':
+        return Icons.business_center_rounded;
+      case 'sport':
+        return Icons.sports_soccer_rounded;
+      case 'music':
+        return Icons.music_note_rounded;
+      case 'society':
+        return Icons.groups_rounded;
+      case 'life_skills':
+        return Icons.lightbulb_outline_rounded;
+      default:
+        return Icons.play_circle_outline_rounded;
+    }
+  }
 
-  final List<String> _categories = [
-    'all',
-    'it',
-    'math',
-    'nature',
-    'science',
-    'language',
-    'art',
-    'engineering',
-  ];
-
-  final List<Map<String, dynamic>> _videos = [
-    {
-      'id': 'python_01',
-      'title_uz': 'Python dasturlashga kirish',
-      'title_ru': 'Введение в программирование на Python',
-      'title_en': 'Introduction to Python programming',
-      'description_uz': 'Dasturlash nima ekanini va Python yordamida ilk dasturingizni qanday yaratishni o‘rganing.',
-      'description_ru': 'Узнайте, что такое программирование и как создать свою первую программу на Python.',
-      'description_en': 'Learn what programming is and how to create your first program using Python.',
-      'category': 'it',
-      'age': '13_16',
-      'duration': 12,
-      'level': 'beginner',
-      'icon': Icons.code_rounded,
-      'color': Color(0xFF3468F5),
-      'videoUrl': '',
-    },
-    {
-      'id': 'robotics_01',
-      'title_uz': 'Robototexnika olamiga sayohat',
-      'title_ru': 'Путешествие в мир робототехники',
-      'title_en': 'A journey into robotics',
-      'description_uz': 'Robotlar qanday ishlashi va ularning kundalik hayotdagi vazifalari bilan tanishing.',
-      'description_ru': 'Познакомьтесь с принципами работы роботов и их применением в повседневной жизни.',
-      'description_en':
-          'Discover how robots work and how they are used in everyday life.',
-      'category': 'engineering',
-      'age': '9_12',
-      'duration': 10,
-      'level': 'beginner',
-      'icon': Icons.smart_toy_rounded,
-      'color': Color(0xFF0D9488),
-      'videoUrl': '',
-    },
-    {
-      'id': 'math_01',
-      'title_uz': 'Matematikaning qiziqarli sirlari',
-      'title_ru': 'Увлекательные секреты математики',
-      'title_en': 'Interesting secrets of mathematics',
-      'description_uz': 'Sonlar, mantiqiy savollar va kundalik hayotdagi matematik qoidalarni o‘rganing.',
-      'description_ru': 'Изучайте числа, логические задачи и математические правила повседневной жизни.',
-      'description_en': 'Explore numbers, logic puzzles and mathematical rules in everyday life.',
-      'category': 'math',
-      'age': '9_12',
-      'duration': 9,
-      'level': 'beginner',
-      'icon': Icons.calculate_rounded,
-      'color': Color(0xFF7C3AED),
-      'videoUrl': '',
-    },
-    {
-      'id': 'space_01',
-      'title_uz': 'Koinot va sayyoralar',
-      'title_ru': 'Космос и планеты',
-      'title_en': 'Space and planets',
-      'description_uz': 'Quyosh tizimi, sayyoralar va yulduzlar haqida qiziqarli ma’lumotlar.',
-      'description_ru':
-          'Интересные сведения о Солнечной системе, планетах и звёздах.',
-      'description_en': 'Discover interesting facts about the Solar System, planets and stars.',
-      'category': 'science',
-      'age': '6_8',
-      'duration': 8,
-      'level': 'beginner',
-      'icon': Icons.rocket_launch_rounded,
-      'color': Color(0xFF2563EB),
-      'videoUrl': '',
-    },
-    {
-      'id': 'nature_01',
-      'title_uz': 'Tabiatni asraylik',
-      'title_ru': 'Берегите природу',
-      'title_en': 'Let’s protect nature',
-      'description_uz': 'Atrof-muhitni muhofaza qilish va tabiatga g‘amxo‘rlik qilishni o‘rganing.',
-      'description_ru':
-          'Узнайте, как защищать окружающую среду и заботиться о природе.',
-      'description_en':
-          'Learn how to protect the environment and care for nature.',
-      'category': 'nature',
-      'age': '6_8',
-      'duration': 7,
-      'level': 'beginner',
-      'icon': Icons.eco_rounded,
-      'color': Color(0xFF16A34A),
-      'videoUrl': '',
-    },
-    {
-      'id': 'english_01',
-      'title_uz': 'Ingliz tilidagi ilk so‘zlar',
-      'title_ru': 'Первые английские слова',
-      'title_en': 'First English words',
-      'description_uz': 'Kundalik hayotda ishlatiladigan inglizcha so‘z va iboralarni o‘rganing.',
-      'description_ru': 'Изучайте английские слова и выражения, используемые в повседневной жизни.',
-      'description_en':
-          'Learn English words and phrases used in everyday life.',
-      'category': 'language',
-      'age': '6_8',
-      'duration': 11,
-      'level': 'beginner',
-      'icon': Icons.language_rounded,
-      'color': Color(0xFFEA580C),
-      'videoUrl': '',
-    },
-    {
-      'id': 'design_01',
-      'title_uz': 'Dizayn va ijodkorlik',
-      'title_ru': 'Дизайн и творчество',
-      'title_en': 'Design and creativity',
-      'description_uz': 'Ranglar, shakllar va oddiy dizayn qoidalari orqali ijodiy fikrlashni rivojlantiring.',
-      'description_ru': 'Развивайте творческое мышление с помощью цветов, форм и простых правил дизайна.',
-      'description_en': 'Develop creative thinking through colors, shapes and basic design principles.',
-      'category': 'art',
-      'age': '9_12',
-      'duration': 14,
-      'level': 'beginner',
-      'icon': Icons.palette_rounded,
-      'color': Color(0xFFDB2777),
-      'videoUrl': '',
-    },
-    {
-      'id': 'science_01',
-      'title_uz': 'Oddiy ilmiy tajribalar',
-      'title_ru': 'Простые научные эксперименты',
-      'title_en': 'Simple science experiments',
-      'description_uz': 'Tabiat hodisalarini tushunishga yordam beradigan xavfsiz tajribalar bilan tanishing.',
-      'description_ru': 'Познакомьтесь с безопасными экспериментами, помогающими понять явления природы.',
-      'description_en':
-          'Explore safe experiments that help explain natural phenomena.',
-      'category': 'science',
-      'age': '9_12',
-      'duration': 13,
-      'level': 'intermediate',
-      'icon': Icons.science_rounded,
-      'color': Color(0xFF0891B2),
-      'videoUrl': '',
-    },
-    {
-      'id': 'flutter_01',
-      'title_uz': 'Mobil ilovalar qanday yaratiladi?',
-      'title_ru': 'Как создаются мобильные приложения?',
-      'title_en': 'How are mobile apps created?',
-      'description_uz': 'Flutter va dasturlash yordamida mobil ilovalar yaratish jarayoni bilan tanishing.',
-      'description_ru': 'Познакомьтесь с созданием мобильных приложений с помощью Flutter и программирования.',
-      'description_en': 'Discover how mobile applications are built with Flutter and programming.',
-      'category': 'it',
-      'age': '13_16',
-      'duration': 16,
-      'level': 'intermediate',
-      'icon': Icons.phone_android_rounded,
-      'color': Color(0xFF4F46E5),
-      'videoUrl': '',
-    },
-    {
-      'id': 'geometry_01',
-      'title_uz': 'Geometrik shakllar',
-      'title_ru': 'Геометрические фигуры',
-      'title_en': 'Geometric shapes',
-      'description_uz': 'Uchburchak, kvadrat, doira va boshqa shakllarni kundalik hayotdan misollar orqali o‘rganing.',
-      'description_ru': 'Изучайте треугольники, квадраты, круги и другие фигуры на примерах из жизни.',
-      'description_en': 'Learn about triangles, squares, circles and other shapes through everyday examples.',
-      'category': 'math',
-      'age': '6_8',
-      'duration': 6,
-      'level': 'beginner',
-      'icon': Icons.category_rounded,
-      'color': Color(0xFF9333EA),
-      'videoUrl': '',
-    },
-    {
-      'id': 'engineering_01',
-      'title_uz': 'Muhandislik va ixtirolar',
-      'title_ru': 'Инженерия и изобретения',
-      'title_en': 'Engineering and inventions',
-      'description_uz': 'Insonlar yaratgan foydali ixtirolar va muhandislik yechimlari haqida bilib oling.',
-      'description_ru':
-          'Узнайте о полезных изобретениях и инженерных решениях.',
-      'description_en': 'Learn about useful inventions and engineering solutions created by people.',
-      'category': 'engineering',
-      'age': '13_16',
-      'duration': 15,
-      'level': 'intermediate',
-      'icon': Icons.precision_manufacturing_rounded,
-      'color': Color(0xFF0F766E),
-      'videoUrl': '',
-    },
-    {
-      'id': 'art_01',
-      'title_uz': 'Rasm chizishni o‘rganamiz',
-      'title_ru': 'Учимся рисовать',
-      'title_en': 'Let’s learn to draw',
-      'description_uz': 'Oddiy shakllardan foydalanib rasm chizish va tasavvurni rivojlantirish.',
-      'description_ru':
-          'Развивайте воображение и учитесь рисовать с помощью простых форм.',
-      'description_en':
-          'Develop your imagination and learn to draw using simple shapes.',
-      'category': 'art',
-      'age': '6_8',
-      'duration': 9,
-      'level': 'beginner',
-      'icon': Icons.brush_rounded,
-      'color': Color(0xFFE11D48),
-      'videoUrl': '',
-    },
-  ];
+  String _videoText(VideoContent video, String field) {
+    if (field == 'title') {
+      return video.title(_language);
+    }
+    return video.description(_language);
+  }
 
   @override
   void initState() {
@@ -534,17 +360,25 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final results = await Future.wait([
+        SharedPreferences.getInstance(),
+        _videoService.getPublishedVideos(),
+      ]);
 
       if (!mounted) return;
 
+      final prefs = results[0] as SharedPreferences;
+      final videos = results[1] as List<VideoContent>;
+
       setState(() {
+        _videos = videos;
         _savedVideos = prefs.getStringList(savedKey) ?? [];
         _watchedVideos = prefs.getStringList(historyKey) ?? [];
         _isLoading = false;
       });
     } catch (_) {
       if (!mounted) return;
+
       setState(() => _isLoading = false);
       _showMessage(tr('not_found_hint'));
     }
@@ -562,6 +396,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
       }
 
       final saved = await prefs.setStringList(savedKey, updated);
+
       if (!saved || !mounted) return;
 
       setState(() => _savedVideos = updated);
@@ -576,6 +411,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
       final updated = List<String>.from(_watchedVideos)..remove(id);
 
       final saved = await prefs.setStringList(historyKey, updated);
+
       if (!saved || !mounted) return;
 
       setState(() => _watchedVideos = updated);
@@ -608,6 +444,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final saved = await prefs.setStringList(historyKey, []);
+
       if (!saved || !mounted) return;
 
       setState(() => _watchedVideos = []);
@@ -617,10 +454,10 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
     }
   }
 
-  Future<void> _openVideoPlayer(Map<String, dynamic> video) async {
-    final videoUrl = (video['videoUrl'] ?? '').toString().trim();
+  Future<void> _openVideoPlayer(VideoContent video) async {
+    final videoUrl = video.sourceUrl?.trim() ?? '';
 
-    if (videoUrl.isEmpty) {
+    if (!video.canBePlayed || videoUrl.isEmpty) {
       _showMessage(tr('video_coming_soon'));
       return;
     }
@@ -628,9 +465,9 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => VideoPlayerPage(
-          title: _videoText(video, 'title'),
+          title: video.title(_language),
           videoUrl: videoUrl,
-          videoId: video['id'] as String,
+          videoId: video.id,
         ),
       ),
     );
@@ -650,39 +487,46 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  List<Map<String, dynamic>> get _filteredVideos {
+  List<VideoContent> get _filteredVideos {
     final query = _searchController.text.trim().toLowerCase();
 
     return _videos.where((video) {
       final title = _videoText(video, 'title').toLowerCase();
       final description = _videoText(video, 'description').toLowerCase();
-      final category = _categoryLabel(video['category'] as String)
-          .toLowerCase();
+      final category = _categoryLabel(video.category).toLowerCase();
 
       final matchesSearch =
           title.contains(query) ||
           description.contains(query) ||
           category.contains(query);
 
-      final matchesAge = _selectedAge == 'all' || video['age'] == _selectedAge;
+      final matchesAge = _selectedAge == 'all' || video.age == _selectedAge;
 
       final matchesCategory =
-          _selectedCategory == 'all' || video['category'] == _selectedCategory;
+          _selectedCategory == 'all' || video.category == _selectedCategory;
+
+      final matchesLanguage =
+          _selectedVideoLanguage == 'all' ||
+          video.language.name == _selectedVideoLanguage;
 
       bool matchesTab = true;
 
       if (_selectedTab == 'saved') {
-        matchesTab = _savedVideos.contains(video['id']);
+        matchesTab = _savedVideos.contains(video.id);
       } else if (_selectedTab == 'watched') {
-        matchesTab = _watchedVideos.contains(video['id']);
+        matchesTab = _watchedVideos.contains(video.id);
       }
 
-      return matchesSearch && matchesAge && matchesCategory && matchesTab;
+      return matchesSearch &&
+          matchesAge &&
+          matchesCategory &&
+          matchesLanguage &&
+          matchesTab;
     }).toList();
   }
 
-  Future<void> _showVideoDetails(Map<String, dynamic> video) async {
-    final id = video['id'] as String;
+  Future<void> _showVideoDetails(VideoContent video) async {
+    final id = video.id;
 
     showModalBottomSheet(
       context: context,
@@ -693,6 +537,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
       ),
       builder: (sheetContext) {
         final colors = Theme.of(sheetContext).colorScheme;
+        final videoColor = _videoColor(video.category);
 
         return StatefulBuilder(
           builder: (context, updateSheet) {
@@ -721,15 +566,51 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
                       width: double.infinity,
                       height: 150,
                       decoration: BoxDecoration(
-                        color: (video['color'] as Color).withValues(
-                          alpha: 0.12,
-                        ),
+                        color: videoColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: Icon(
-                        video['icon'] as IconData,
-                        size: 64,
-                        color: video['color'] as Color,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          if (video.thumbnailUrl != null &&
+                              video.thumbnailUrl!.trim().isNotEmpty)
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(20),
+                              child: Image.network(
+                                video.thumbnailUrl!,
+                                width: double.infinity,
+                                height: 150,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => Icon(
+                                  _videoIcon(video.category),
+                                  size: 64,
+                                  color: videoColor,
+                                ),
+                              ),
+                            )
+                          else
+                            Icon(
+                              _videoIcon(video.category),
+                              size: 64,
+                              color: videoColor,
+                            ),
+                          Positioned(
+                            bottom: 10,
+                            right: 10,
+                            child: Container(
+                              padding: const EdgeInsets.all(5),
+                              decoration: BoxDecoration(
+                                color: videoColor,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(
+                                Icons.play_arrow_rounded,
+                                size: 22,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 18),
@@ -756,19 +637,23 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
                       children: [
                         _detailChip(
                           Icons.category_outlined,
-                          _categoryLabel(video['category'] as String),
+                          _categoryLabel(video.category),
                         ),
-                        _detailChip(
-                          Icons.people_outline,
-                          _ageLabel(video['age'] as String),
-                        ),
+                        _detailChip(Icons.people_outline, _ageLabel(video.age)),
                         _detailChip(
                           Icons.schedule_outlined,
-                          '${video['duration']} ${tr('minutes')}',
+                          '${video.duration} ${tr('minutes')}',
                         ),
+                        _detailChip(Icons.signal_cellular_alt, tr(video.level)),
                         _detailChip(
-                          Icons.signal_cellular_alt,
-                          tr(video['level'] as String),
+                          Icons.language,
+                          tr(
+                            video.language == VideoLanguage.uz
+                                ? 'uzbek_language'
+                                : video.language == VideoLanguage.ru
+                                ? 'russian_language'
+                                : 'english_language',
+                          ),
                         ),
                       ],
                     ),
@@ -792,7 +677,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              tr('sample_notice'),
+                              tr('source_ready'),
                               style: TextStyle(
                                 fontSize: 12,
                                 height: 1.5,
@@ -1030,6 +915,60 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
     );
   }
 
+  Widget _buildLanguageFilters() {
+    final languages = <String, String>{
+      'all': tr('all_languages'),
+      'uz': tr('uzbek_language'),
+      'ru': tr('russian_language'),
+      'en': tr('english_language'),
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          tr('video_language'),
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 10),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: languages.entries.map((entry) {
+              final selected = _selectedVideoLanguage == entry.key;
+
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text(entry.value),
+                  selected: selected,
+                  onSelected: (_) {
+                    setState(() {
+                      _selectedVideoLanguage = entry.key;
+                    });
+                  },
+                  selectedColor: primaryColor.withValues(alpha: 0.15),
+                  side: BorderSide(
+                    color: selected
+                        ? primaryColor
+                        : Theme.of(context).colorScheme.outlineVariant,
+                  ),
+                  labelStyle: TextStyle(
+                    color: selected
+                        ? primaryColor
+                        : Theme.of(context).colorScheme.onSurface,
+                    fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                    fontSize: 12,
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildCategories() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1118,12 +1057,12 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
     );
   }
 
-  Widget _buildVideoCard(Map<String, dynamic> video) {
+  Widget _buildVideoCard(VideoContent video) {
     final colors = Theme.of(context).colorScheme;
-    final id = video['id'] as String;
+    final id = video.id;
     final isSaved = _savedVideos.contains(id);
     final isWatched = _watchedVideos.contains(id);
-    final videoColor = video['color'] as Color;
+    final videoColor = _videoColor(video.category);
 
     return Card(
       elevation: 0,
@@ -1150,11 +1089,28 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    Icon(
-                      video['icon'] as IconData,
-                      size: 42,
-                      color: videoColor,
-                    ),
+                    if (video.thumbnailUrl != null &&
+                        video.thumbnailUrl!.trim().isNotEmpty)
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(15),
+                        child: Image.network(
+                          video.thumbnailUrl!,
+                          width: 100,
+                          height: 100,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Icon(
+                            _videoIcon(video.category),
+                            size: 42,
+                            color: videoColor,
+                          ),
+                        ),
+                      )
+                    else
+                      Icon(
+                        _videoIcon(video.category),
+                        size: 42,
+                        color: videoColor,
+                      ),
                     Positioned(
                       right: 6,
                       bottom: 6,
@@ -1183,7 +1139,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
                       children: [
                         Expanded(
                           child: Text(
-                            _categoryLabel(video['category'] as String),
+                            _categoryLabel(video.category),
                             style: TextStyle(
                               color: videoColor,
                               fontWeight: FontWeight.bold,
@@ -1211,7 +1167,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
                     ),
                     const SizedBox(height: 7),
                     Text(
-                      _ageLabel(video['age'] as String),
+                      _ageLabel(video.age),
                       style: TextStyle(
                         color: colors.onSurfaceVariant,
                         fontSize: 11,
@@ -1227,7 +1183,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '${video['duration']} ${tr('minutes')}',
+                          '${video.duration} ${tr('minutes')}',
                           style: TextStyle(
                             fontSize: 10,
                             color: colors.onSurfaceVariant,
@@ -1362,6 +1318,8 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
                   ),
                   const SizedBox(height: 22),
                   _buildAgeFilters(),
+                  const SizedBox(height: 18),
+                  _buildLanguageFilters(),
                   const SizedBox(height: 18),
                   _buildCategories(),
                   const SizedBox(height: 20),

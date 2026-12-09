@@ -38,6 +38,17 @@ class _VideoManagementPageState extends State<VideoManagementPage> {
     }
   }
 
+  String _videoLanguageLabel(VideoLanguage language) {
+    switch (language) {
+      case VideoLanguage.uz:
+        return 'O‘zbekcha';
+      case VideoLanguage.ru:
+        return 'Русский';
+      case VideoLanguage.en:
+        return 'English';
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -320,7 +331,7 @@ class _VideoManagementPageState extends State<VideoManagementPage> {
   Widget _buildFilters(ColorScheme colors) {
     final filters = <String, String>{
       'all': _text('Barchasi', 'Все', 'All'),
-      'draft': _text('Qoralama', 'Черновik', 'Draft'),
+      'draft': _text('Qoralama', 'Черновик', 'Draft'),
       'review': _text('Tekshiruv', 'Проверка', 'Review'),
       'approved': _text('Tasdiqlangan', 'Одобрено', 'Approved'),
       'published': _text('Nashr qilingan', 'Опубликовано', 'Published'),
@@ -439,7 +450,9 @@ class _VideoManagementPageState extends State<VideoManagementPage> {
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        '${video.category} • ${video.duration} ${_text('daqiqa', 'мин.', 'min')}',
+                        '${video.category} • ${video.duration} ${_text('daqiqa', 'мин.', 'min')} • ${_videoLanguageLabel(video.language)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.onSurfaceVariant,
                           fontSize: 12,
@@ -606,6 +619,7 @@ class _VideoContentEditorPageState extends State<VideoContentEditorPage> {
   String _age = '9_12';
   String _level = 'beginner';
   VideoSourceType _sourceType = VideoSourceType.bilimHub;
+  VideoLanguage _videoLanguage = VideoLanguage.uz;
   bool _isSaving = false;
 
   String get _language {
@@ -650,6 +664,7 @@ class _VideoContentEditorPageState extends State<VideoContentEditorPage> {
     _age = video?.age ?? '9_12';
     _level = video?.level ?? 'beginner';
     _sourceType = video?.sourceType ?? VideoSourceType.bilimHub;
+    _videoLanguage = video?.language ?? VideoLanguage.uz;
   }
 
   @override
@@ -686,6 +701,7 @@ class _VideoContentEditorPageState extends State<VideoContentEditorPage> {
       duration: int.parse(_duration.text.trim()),
       level: _level,
       sourceType: _sourceType,
+      language: _videoLanguage,
       sourceUrl: _sourceUrl.text.trim().isEmpty ? null : _sourceUrl.text.trim(),
       thumbnailUrl: _thumbnailUrl.text.trim().isEmpty
           ? null
@@ -869,6 +885,29 @@ class _VideoContentEditorPageState extends State<VideoContentEditorPage> {
                 if (value != null) setState(() => _category = value);
               },
             ),
+            _dropdown<VideoLanguage>(
+              label: _text('Video tili', 'Язык видео', 'Video language'),
+              value: _videoLanguage,
+              items: const [
+                DropdownMenuItem(
+                  value: VideoLanguage.uz,
+                  child: Text('O‘zbekcha'),
+                ),
+                DropdownMenuItem(
+                  value: VideoLanguage.ru,
+                  child: Text('Русский'),
+                ),
+                DropdownMenuItem(
+                  value: VideoLanguage.en,
+                  child: Text('English'),
+                ),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() => _videoLanguage = value);
+                }
+              },
+            ),
             _dropdown<String>(
               label: _text('Yosh guruhi', 'Возрастная группа', 'Age group'),
               value: _age,
@@ -931,7 +970,7 @@ class _VideoContentEditorPageState extends State<VideoContentEditorPage> {
             _dropdown<VideoSourceType>(
               label: _text('Manba turi', 'Тип источника', 'Source type'),
               value: _sourceType,
-              items: [
+              items: const [
                 DropdownMenuItem(
                   value: VideoSourceType.bilimHub,
                   child: Text('BilimHub MP4'),
@@ -982,13 +1021,7 @@ class _VideoContentEditorPageState extends State<VideoContentEditorPage> {
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
-              onPressed: _isSaving
-                  ? null
-                  : () {
-                      if (_formKey.currentState!.validate()) {
-                        _save();
-                      }
-                    },
+              onPressed: _isSaving ? null : _save,
               style: FilledButton.styleFrom(
                 backgroundColor: primaryColor,
                 minimumSize: const Size.fromHeight(52),
