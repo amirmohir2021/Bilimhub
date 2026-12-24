@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/config/supabase_config.dart';
 import '../../../screens/main_screen.dart';
+import '../../../screens/role_landing_page.dart';
 import '../domain/auth_service.dart';
 import '../domain/auth_status.dart';
 import '../data/supabase_auth_repository.dart';
@@ -67,7 +68,17 @@ class _AuthGateState extends State<AuthGate> {
         }
 
         if (controller.isAuthenticated) {
-          return const MainScreen();
+          final user = controller.user;
+
+          if (user == null) {
+            return const Scaffold(
+              body: Center(
+                child: Text('Foydalanuvchi ma’lumotlari topilmadi.'),
+              ),
+            );
+          }
+
+          return RoleLandingPage(user: user, onSignOut: controller.signOut);
         }
 
         return AuthPage(controller: controller);
