@@ -1,4 +1,3 @@
-
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/user_model.dart';
@@ -9,7 +8,7 @@ class SupabaseUserRepository implements UserRepository {
   final SupabaseClient _client;
 
   SupabaseUserRepository({SupabaseClient? client})
-      : _client = client ?? Supabase.instance.client;
+    : _client = client ?? Supabase.instance.client;
 
   @override
   Future<UserModel?> getUserById(String id) async {
@@ -62,12 +61,15 @@ class SupabaseUserRepository implements UserRepository {
 
   @override
   Future<void> updateUser(UserModel user) async {
-    await _client.from('profiles').update({
-      'first_name': user.firstName,
-      'last_name': user.lastName,
-      'birth_date': user.birthDate?.toIso8601String().split('T').first,
-      'updated_at': DateTime.now().toUtc().toIso8601String(),
-    }).eq('id', user.id);
+    await _client
+        .from('profiles')
+        .update({
+          'first_name': user.firstName,
+          'last_name': user.lastName,
+          'birth_date': user.birthDate?.toIso8601String().split('T').first,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        })
+        .eq('id', user.id);
   }
 
   @override

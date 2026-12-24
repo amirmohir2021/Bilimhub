@@ -1,4 +1,3 @@
-
 import 'package:shared_preferences/shared_preferences.dart';
 
 class DemoProfileService {
@@ -17,7 +16,7 @@ class DemoProfileService {
     await prefs.setString('birthDate', '12.04.2012');
     await prefs.setString(
       'about',
-      'Men BilimHub o‘quvchisiman. Dasturlash, matematika '
+      'Men Lumio o‘quvchisiman. Dasturlash, matematika '
           'va robototexnikaga qiziqaman. Kelajakda yaxshi dasturchi '
           'bo‘lishni xohlayman.',
     );

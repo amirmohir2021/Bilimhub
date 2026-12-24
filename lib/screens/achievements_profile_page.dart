@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class AchievementsProfilePage extends StatelessWidget {
@@ -29,7 +28,7 @@ class AchievementsProfilePage extends StatelessWidget {
       'icon': Icons.emoji_events_rounded,
       'title': 'Musobaqalar',
       'subtitle': 'Bilim bellashuvlari va boshqa musobaqalar',
-      'details': 'BilimHub va boshqa tashkilotchilar o‘tkazgan musobaqalardagi ishtirok va natijalar qayd etiladi.',
+      'details': 'Lumio va boshqa tashkilotchilar o‘tkazgan musobaqalardagi ishtirok va natijalar qayd etiladi.',
     },
     {
       'icon': Icons.lightbulb_rounded,
@@ -83,11 +82,7 @@ class AchievementsProfilePage extends StatelessWidget {
             ),
             child: const Row(
               children: [
-                Icon(
-                  Icons.emoji_events_rounded,
-                  size: 42,
-                  color: primaryColor,
-                ),
+                Icon(Icons.emoji_events_rounded, size: 42, color: primaryColor),
                 SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -103,10 +98,7 @@ class AchievementsProfilePage extends StatelessWidget {
                       SizedBox(height: 5),
                       Text(
                         'Mehnatim, bilimim va erishgan natijalarim tarixi.',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          height: 1.4,
-                        ),
+                        style: TextStyle(color: Colors.grey, height: 1.4),
                       ),
                     ],
                   ),
@@ -117,14 +109,11 @@ class AchievementsProfilePage extends StatelessWidget {
           const SizedBox(height: 22),
           const Text(
             'Yutuqlar yo‘nalishlari',
-            style: TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
           ...sections.map(
-                (section) => _AchievementMenuItem(
+            (section) => _AchievementMenuItem(
               icon: section['icon'] as IconData,
               title: section['title'] as String,
               subtitle: section['subtitle'] as String,
@@ -141,10 +130,7 @@ class AchievementsProfilePage extends StatelessWidget {
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.info_outline_rounded,
-                  color: primaryColor,
-                ),
+                Icon(Icons.info_outline_rounded, color: primaryColor),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -260,10 +246,7 @@ class _AchievementDetailPage extends StatelessWidget {
                 Text(
                   section['details'] as String,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    height: 1.5,
-                  ),
+                  style: const TextStyle(color: Colors.grey, height: 1.5),
                 ),
               ],
             ),
@@ -292,10 +275,7 @@ class _AchievementDetailPage extends StatelessWidget {
                 Text(
                   'Yangi natijalarga erishganingizda, tegishli ma’lumotlar shu yerda jamlanadi.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.grey,
-                    height: 1.4,
-                  ),
+                  style: TextStyle(color: Colors.grey, height: 1.4),
                 ),
               ],
             ),

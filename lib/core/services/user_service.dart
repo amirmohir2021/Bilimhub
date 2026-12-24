@@ -1,4 +1,3 @@
-
 import '../../data/models/user_model.dart';
 import '../../data/repositories/user_repository.dart';
 import 'app_service.dart';
@@ -6,9 +5,7 @@ import 'app_service.dart';
 class UserService implements AppService {
   final UserRepository repository;
 
-  UserService({
-    required this.repository,
-  });
+  UserService({required this.repository});
 
   @override
   Future<void> initialize() async {

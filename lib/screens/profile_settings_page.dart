@@ -653,7 +653,7 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                 const SizedBox(height: 24),
                 Center(
                   child: Text(
-                    'BilimHub • ${tr('Profil sozlamalari', 'Настройки профиля', 'Profile settings')}',
+                    'Lumio • ${tr('Profil sozlamalari', 'Настройки профиля', 'Profile settings')}',
                     style: const TextStyle(color: Colors.grey, fontSize: 12),
                   ),
                 ),

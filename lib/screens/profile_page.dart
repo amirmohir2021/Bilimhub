@@ -30,7 +30,7 @@ class _ProfilePageState extends State<ProfilePage> {
   static const Color primaryColor = Color(0xFF3468F5);
 
   String fullName = 'Foydalanuvchi';
-  String educationLevel = 'BilimHub a’zosi';
+  String educationLevel = 'Lumio a’zosi';
   String birthDate = '';
   String about = '';
   String? photoPath;
@@ -102,7 +102,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
         educationLevel =
             prefs.getString('educationLevel') ??
-            tr('BilimHub a’zosi', 'Участник BilimHub', 'BilimHub member');
+            tr('Lumio a’zosi', 'Участник Lumio', 'Lumio member');
 
         birthDate = prefs.getString('birthDate') ?? '';
         about = prefs.getString('about') ?? '';
@@ -132,7 +132,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
         educationLevel =
             result['educationLevel'] ??
-            tr('BilimHub a’zosi', 'Участник BilimHub', 'BilimHub member');
+            tr('Lumio a’zosi', 'Участник Lumio', 'Lumio member');
 
         birthDate = result['birthDate'] ?? '';
         about = result['about'] ?? '';

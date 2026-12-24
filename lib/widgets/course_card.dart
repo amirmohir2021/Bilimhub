@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class CourseCard extends StatelessWidget {
@@ -46,11 +45,7 @@ class CourseCard extends StatelessWidget {
                   color: const Color(0xFFE5EDFF),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(
-                  icon,
-                  color: const Color(0xFF3468F5),
-                  size: 27,
-                ),
+                child: Icon(icon, color: const Color(0xFF3468F5), size: 27),
               ),
               const SizedBox(height: 14),
               Text(
@@ -68,10 +63,7 @@ class CourseCard extends StatelessWidget {
                 description,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF8792A5),
-                ),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF8792A5)),
               ),
             ],
           ),

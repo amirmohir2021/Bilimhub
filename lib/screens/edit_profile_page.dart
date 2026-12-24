@@ -51,8 +51,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       surnameController.text = prefs.getString('surname') ?? '';
       aboutController.text = prefs.getString('about') ?? '';
 
-      educationLevel = prefs.getString('educationLevel') ??
-          'Maktab o‘quvchisi';
+      educationLevel = prefs.getString('educationLevel') ?? 'Maktab o‘quvchisi';
 
       final savedDate = prefs.getString('birthDate') ?? '';
 
@@ -105,9 +104,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
       final appDirectory = await getApplicationDocumentsDirectory();
 
-      final profileDirectory = Directory(
-        '${appDirectory.path}/profile_photos',
-      );
+      final profileDirectory = Directory('${appDirectory.path}/profile_photos');
 
       if (!await profileDirectory.exists()) {
         await profileDirectory.create(recursive: true);
@@ -128,9 +125,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Rasmni tanlashda xatolik yuz berdi.'),
-          ),
+          const SnackBar(content: Text('Rasmni tanlashda xatolik yuz berdi.')),
         );
       }
     } finally {
@@ -148,9 +143,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(22),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       builder: (context) {
         return SafeArea(
@@ -161,10 +154,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
               children: [
                 const Text(
                   'Profil rasmini o‘zgartirish',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
                 ListTile(
@@ -244,8 +234,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       final surname = surnameController.text.trim();
       final about = aboutController.text.trim();
 
-      final oldPhotoPath =
-          prefs.getString('profilePhotoPath') ?? '';
+      final oldPhotoPath = prefs.getString('profilePhotoPath') ?? '';
 
       final formattedDate = birthDate == null
           ? ''
@@ -266,8 +255,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       }
 
       // Eski surat endi ishlatilmasa, uni xotiradan o‘chirish
-      if (oldPhotoPath.isNotEmpty &&
-          oldPhotoPath != photoPath) {
+      if (oldPhotoPath.isNotEmpty && oldPhotoPath != photoPath) {
         final oldFile = File(oldPhotoPath);
 
         if (await oldFile.exists()) {
@@ -294,17 +282,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
         isSaving = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Saqlashda xatolik: $e'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Saqlashda xatolik: $e')));
     }
   }
 
   Widget buildPhotoSection() {
-    final hasPhoto = photoPath != null &&
-        File(photoPath!).existsSync();
+    final hasPhoto = photoPath != null && File(photoPath!).existsSync();
 
     return Center(
       child: Column(
@@ -314,15 +298,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
               CircleAvatar(
                 radius: 55,
                 backgroundColor: const Color(0xFFE5EDFF),
-                backgroundImage:
-                hasPhoto ? FileImage(File(photoPath!)) : null,
+                backgroundImage: hasPhoto ? FileImage(File(photoPath!)) : null,
                 child: hasPhoto
                     ? null
-                    : const Icon(
-                  Icons.person,
-                  size: 60,
-                  color: primaryColor,
-                ),
+                    : const Icon(Icons.person, size: 60, color: primaryColor),
               ),
               Positioned(
                 bottom: 0,
@@ -338,17 +317,17 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     ),
                     child: isPickingImage
                         ? const Padding(
-                      padding: EdgeInsets.all(9),
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
+                            padding: EdgeInsets.all(9),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
                         : const Icon(
-                      Icons.camera_alt,
-                      color: Colors.white,
-                      size: 19,
-                    ),
+                            Icons.camera_alt,
+                            color: Colors.white,
+                            size: 19,
+                          ),
                   ),
                 ),
               ),
@@ -377,129 +356,121 @@ class _EditProfilePageState extends State<EditProfilePage> {
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          buildPhotoSection(),
+              padding: const EdgeInsets.all(20),
+              children: [
+                buildPhotoSection(),
 
-          const SizedBox(height: 25),
+                const SizedBox(height: 25),
 
-          _buildLabel('Ism'),
-          _buildTextField(
-            nameController,
-            'Ismingizni kiriting',
-          ),
+                _buildLabel('Ism'),
+                _buildTextField(nameController, 'Ismingizni kiriting'),
 
-          const SizedBox(height: 18),
+                const SizedBox(height: 18),
 
-          _buildLabel('Familiya'),
-          _buildTextField(
-            surnameController,
-            'Familiyangizni kiriting',
-          ),
+                _buildLabel('Familiya'),
+                _buildTextField(surnameController, 'Familiyangizni kiriting'),
 
-          const SizedBox(height: 18),
+                const SizedBox(height: 18),
 
-          _buildLabel('Tug‘ilgan sana'),
+                _buildLabel('Tug‘ilgan sana'),
 
-          InkWell(
-            onTap: selectBirthDate,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: _fieldDecoration(),
-              child: Row(
-                children: [
-                  const Icon(Icons.calendar_month_outlined),
-                  const SizedBox(width: 12),
-                  Text(
-                    birthDate == null
-                        ? 'Tug‘ilgan sanani tanlang'
-                        : '${birthDate!.day}.${birthDate!.month}.${birthDate!.year}',
+                InkWell(
+                  onTap: selectBirthDate,
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: _fieldDecoration(),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.calendar_month_outlined),
+                        const SizedBox(width: 12),
+                        Text(
+                          birthDate == null
+                              ? 'Tug‘ilgan sanani tanlang'
+                              : '${birthDate!.day}.${birthDate!.month}.${birthDate!.year}',
+                        ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
+                ),
+
+                const SizedBox(height: 18),
+
+                _buildLabel('Ta’lim bosqichi'),
+
+                DropdownButtonFormField<String>(
+                  initialValue: educationLevel,
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  items:
+                      [
+                        'Maktab o‘quvchisi',
+                        'Talaba',
+                        'Mustaqil o‘rganuvchi',
+                        'Ishlayman',
+                      ].map((level) {
+                        return DropdownMenuItem<String>(
+                          value: level,
+                          child: Text(level),
+                        );
+                      }).toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() {
+                        educationLevel = value;
+                      });
+                    }
+                  },
+                ),
+
+                const SizedBox(height: 18),
+
+                _buildLabel('O‘zim haqimda'),
+
+                TextField(
+                  controller: aboutController,
+                  maxLines: 4,
+                  decoration: InputDecoration(
+                    hintText: 'O‘zingiz haqingizda qisqacha yozing',
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 28),
+
+                ElevatedButton(
+                  onPressed: isSaving ? null : saveProfile,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primaryColor,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: isSaving
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Saqlash', style: TextStyle(fontSize: 16)),
+                ),
+              ],
             ),
-          ),
-
-          const SizedBox(height: 18),
-
-          _buildLabel('Ta’lim bosqichi'),
-
-          DropdownButtonFormField<String>(
-            initialValue: educationLevel,
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide.none,
-              ),
-            ),
-            items: [
-              'Maktab o‘quvchisi',
-              'Talaba',
-              'Mustaqil o‘rganuvchi',
-              'Ishlayman',
-            ].map((level) {
-              return DropdownMenuItem<String>(
-                value: level,
-                child: Text(level),
-              );
-            }).toList(),
-            onChanged: (value) {
-              if (value != null) {
-                setState(() {
-                  educationLevel = value;
-                });
-              }
-            },
-          ),
-
-          const SizedBox(height: 18),
-
-          _buildLabel('O‘zim haqimda'),
-
-          TextField(
-            controller: aboutController,
-            maxLines: 4,
-            decoration: InputDecoration(
-              hintText: 'O‘zingiz haqingizda qisqacha yozing',
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide.none,
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 28),
-
-          ElevatedButton(
-            onPressed: isSaving ? null : saveProfile,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: primaryColor,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-            child: isSaving
-                ? const SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: Colors.white,
-              ),
-            )
-                : const Text(
-              'Saqlash',
-              style: TextStyle(fontSize: 16),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -508,18 +479,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         title,
-        style: const TextStyle(
-          fontWeight: FontWeight.w600,
-          fontSize: 15,
-        ),
+        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
       ),
     );
   }
 
-  Widget _buildTextField(
-      TextEditingController controller,
-      String hint,
-      ) {
+  Widget _buildTextField(TextEditingController controller, String hint) {
     return TextField(
       controller: controller,
       decoration: InputDecoration(

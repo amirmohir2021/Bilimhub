@@ -10,10 +10,7 @@ class FamilyLinkPage extends StatelessWidget {
   static const Color primaryColor = Color(0xFF3468F5);
 
   void openPage(BuildContext context, Widget page) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => page),
-    );
+    Navigator.push(context, MaterialPageRoute(builder: (context) => page));
   }
 
   @override
@@ -35,12 +32,9 @@ class FamilyLinkPage extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           const Text(
-            'BilimHub oilasi',
+            'Lumio oilasi',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 23,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           const Text(
@@ -87,16 +81,13 @@ class FamilyLinkPage extends StatelessWidget {
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.security_rounded,
-                  color: primaryColor,
-                ),
+                Icon(Icons.security_rounded, color: primaryColor),
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Bog‘lanish ota-ona tasdiqlaganidan keyin '
-                        'amalga oshadi. Farzand o‘z ma’lumotlari '
-                        'qanday ko‘rinishini bilib turadi.',
+                    'amalga oshadi. Farzand o‘z ma’lumotlari '
+                    'qanday ko‘rinishini bilib turadi.',
                     style: TextStyle(fontSize: 13),
                   ),
                 ),
@@ -139,24 +130,14 @@ class _FamilyCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            size: 35,
-            color: const Color(0xFF3468F5),
-          ),
+          Icon(icon, size: 35, color: const Color(0xFF3468F5)),
           const SizedBox(height: 12),
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
-          Text(
-            subtitle,
-            style: const TextStyle(color: Colors.grey),
-          ),
+          Text(subtitle, style: const TextStyle(color: Colors.grey)),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,

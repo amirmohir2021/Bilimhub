@@ -23,22 +23,16 @@ class QrScannerPage extends StatelessWidget {
             const Text(
               'Farzandingiz QR-kodini skanerlang',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 21,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 12),
 
             const Text(
               'Farzandingiz o‘z profilida yaratgan QR-kodni '
-                  'kamera orqali skanerlang.',
+              'kamera orqali skanerlang.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.grey,
-                fontSize: 14,
-              ),
+              style: TextStyle(color: Colors.grey, fontSize: 14),
             ),
 
             const SizedBox(height: 35),
@@ -49,10 +43,7 @@ class QrScannerPage extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: primaryColor,
-                  width: 2,
-                ),
+                border: Border.all(color: primaryColor, width: 2),
               ),
               child: const Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -65,10 +56,7 @@ class QrScannerPage extends StatelessWidget {
                   SizedBox(height: 12),
                   Text(
                     'Kamera oynasi',
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: Colors.grey, fontSize: 14),
                   ),
                 ],
               ),
@@ -78,7 +66,7 @@ class QrScannerPage extends StatelessWidget {
 
             const Text(
               'QR-kod skanerlangandan keyin '
-                  'farzandingizga bog‘lanish so‘rovi yuboriladi.',
+              'farzandingizga bog‘lanish so‘rovi yuboriladi.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13),
             ),
@@ -93,7 +81,7 @@ class QrScannerPage extends StatelessWidget {
                     const SnackBar(
                       content: Text(
                         'Kamera server va skaner tizimi ulangandan '
-                            'keyin ishlaydi.',
+                        'keyin ishlaydi.',
                       ),
                     ),
                   );

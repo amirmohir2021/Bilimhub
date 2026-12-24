@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class ProjectsProfilePage extends StatelessWidget {
@@ -92,7 +91,7 @@ class ProjectsProfilePage extends StatelessWidget {
                 SizedBox(height: 8),
                 Text(
                   'Yaratgan ishlaringiz, tajribangiz va erishgan '
-                      'natijalaringiz shu yerda jamlanadi.',
+                  'natijalaringiz shu yerda jamlanadi.',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 13,
@@ -105,10 +104,7 @@ class ProjectsProfilePage extends StatelessWidget {
           const SizedBox(height: 22),
           const Text(
             'Loyiha bo‘limlari',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
           ...sections.map((section) {
@@ -140,16 +136,13 @@ class ProjectsProfilePage extends StatelessWidget {
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.verified_user_outlined,
-                  color: primaryColor,
-                ),
+                Icon(Icons.verified_user_outlined, color: primaryColor),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'Har bir loyiha manbasi alohida ko‘rsatiladi: '
-                        'shaxsiy loyiha, kurs topshirig‘i yoki mentor '
-                        'tomonidan tasdiqlangan loyiha.',
+                    'shaxsiy loyiha, kurs topshirig‘i yoki mentor '
+                    'tomonidan tasdiqlangan loyiha.',
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.black87,
@@ -190,10 +183,7 @@ class _ProjectSectionCard extends StatelessWidget {
         side: const BorderSide(color: Color(0xFFE9EDF5)),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 7,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         leading: Container(
           width: 44,
           height: 44,
@@ -201,29 +191,17 @@ class _ProjectSectionCard extends StatelessWidget {
             color: const Color(0xFFEAF0FF),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(
-            icon,
-            color: ProjectsProfilePage.primaryColor,
-          ),
+          child: Icon(icon, color: ProjectsProfilePage.primaryColor),
         ),
         title: Text(
           title,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            description,
-            style: const TextStyle(fontSize: 12),
-          ),
+          child: Text(description, style: const TextStyle(fontSize: 12)),
         ),
-        trailing: const Icon(
-          Icons.chevron_right,
-          color: Colors.grey,
-        ),
+        trailing: const Icon(Icons.chevron_right, color: Colors.grey),
         onTap: onTap,
       ),
     );
@@ -245,10 +223,7 @@ class ProjectDetailPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: ProjectsProfilePage.backgroundColor,
       appBar: AppBar(
-        title: Text(
-          title,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
         elevation: 0,
@@ -285,18 +260,12 @@ class ProjectDetailPage extends StatelessWidget {
               Text(
                 description,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.black54,
-                  height: 1.5,
-                ),
+                style: const TextStyle(color: Colors.black54, height: 1.5),
               ),
               const SizedBox(height: 20),
               const Text(
                 'Hozircha loyihalar mavjud emas.',
-                style: TextStyle(
-                  color: Colors.black54,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: Colors.black54, fontSize: 13),
               ),
             ],
           ),

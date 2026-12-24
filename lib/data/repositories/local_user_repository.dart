@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -32,10 +31,7 @@ class LocalUserRepository implements UserRepository {
 
     final jsonString = jsonEncode(user.toJson());
 
-    await preferences.setString(
-      '$_keyPrefix${user.id}',
-      jsonString,
-    );
+    await preferences.setString('$_keyPrefix${user.id}', jsonString);
   }
 
   @override

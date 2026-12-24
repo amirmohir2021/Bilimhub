@@ -58,3 +58,14 @@ app.*.map.json
 /android/key.properties
 *.jks
 *.keystore
+
+# Local development tools and caches
+.devtools/
+
+# Local backup files
+/lib/screens/profile_page_broken_backup.txt
+/main_screen_old.txt
+/profile_page_old.txt
+/supabase/config.jsonc.backup
+/supabase/functions/youtube-video-search-backup-local-20261221-010519/
+/supabase/functions/youtube-video-search/index.ts.backup

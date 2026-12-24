@@ -1,15 +1,16 @@
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bilimhub/data/models/user_model.dart';
-import 'package:bilimhub/data/models/user_role.dart';
-import 'package:bilimhub/features/auth/domain/auth_repository.dart';
-import 'package:bilimhub/features/auth/domain/auth_service.dart';
-import 'package:bilimhub/features/auth/domain/auth_status.dart';
-import 'package:bilimhub/features/auth/presentation/auth_controller.dart';
+import 'package:lumio/data/models/user_model.dart';
+import 'package:lumio/data/models/user_role.dart';
+import 'package:lumio/features/auth/domain/auth_repository.dart';
+import 'package:lumio/features/auth/domain/auth_service.dart';
+import 'package:lumio/features/auth/domain/auth_status.dart';
+import 'package:lumio/features/auth/presentation/auth_controller.dart';
 
 class FakeAuthRepository implements AuthRepository {
   UserModel? currentUser;
   String? sentPhoneNumber;
+  String? registeredEmail;
+  UserRole? registeredRole;
   bool shouldFail = false;
 
   final UserModel testUser = UserModel(
@@ -25,6 +26,31 @@ class FakeAuthRepository implements AuthRepository {
     if (shouldFail) {
       throw Exception('Test xatoligi');
     }
+  }
+
+  @override
+  Future<UserModel> signUpWithEmail({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String password,
+    required UserRole role,
+  }) async {
+    _checkError();
+
+    registeredEmail = email;
+    registeredRole = role;
+
+    currentUser = UserModel(
+      id: testUser.id,
+      firstName: firstName,
+      lastName: lastName,
+      email: email,
+      roles: [role],
+      createdAt: testUser.createdAt,
+    );
+
+    return currentUser!;
   }
 
   @override
@@ -98,18 +124,47 @@ void main() {
     expect(controller.status, AuthStatus.unauthenticated);
   });
 
+  test('Email orqali ro‘yxatdan o‘tish va rolni uzatish', () async {
+    await controller.signUpWithEmail(
+      firstName: 'Ali',
+      lastName: 'Valiyev',
+      email: 'ali@example.com',
+      password: 'test12345',
+      role: UserRole.teacher,
+    );
+
+    expect(repository.registeredEmail, 'ali@example.com');
+    expect(repository.registeredRole, UserRole.teacher);
+    expect(controller.status, AuthStatus.authenticated);
+    expect(controller.user?.firstName, 'Ali');
+    expect(controller.user?.lastName, 'Valiyev');
+    expect(controller.user?.hasRole(UserRole.teacher), true);
+  });
+
+  test('Administrator ommaviy ro‘yxatdan o‘ta olmaydi', () async {
+    await controller.signUpWithEmail(
+      firstName: 'Ali',
+      lastName: 'Valiyev',
+      email: 'admin@example.com',
+      password: 'test12345',
+      role: UserRole.administrator,
+    );
+
+    expect(controller.status, AuthStatus.error);
+    expect(repository.registeredEmail, isNull);
+    expect(controller.errorMessage, contains('rol'));
+  });
+
   test('Telefon raqamiga SMS kod yuborish', () async {
     await controller.sendPhoneCode('901234567');
 
     expect(repository.sentPhoneNumber, '+998901234567');
     expect(controller.status, AuthStatus.unauthenticated);
+    expect(controller.noticeMessage, isNotNull);
   });
 
   test('SMS kodni tasdiqlash va tizimga kirish', () async {
-    await controller.verifyPhoneCode(
-      phoneNumber: '901234567',
-      code: '123456',
-    );
+    await controller.verifyPhoneCode(phoneNumber: '901234567', code: '123456');
 
     expect(controller.status, AuthStatus.authenticated);
     expect(controller.user?.id, 'test-001');
@@ -123,7 +178,7 @@ void main() {
     );
 
     expect(controller.status, AuthStatus.authenticated);
-    expect(controller.user?.email, isNull);
+    expect(controller.user?.id, 'test-001');
   });
 
   test('Google orqali tizimga kirish', () async {
@@ -134,10 +189,7 @@ void main() {
   });
 
   test('Tizimdan chiqish', () async {
-    await controller.verifyPhoneCode(
-      phoneNumber: '901234567',
-      code: '123456',
-    );
+    await controller.verifyPhoneCode(phoneNumber: '901234567', code: '123456');
 
     await controller.signOut();
 

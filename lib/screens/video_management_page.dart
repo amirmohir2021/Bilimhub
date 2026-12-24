@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/localization/app_localizations.dart';
 import '../models/video_content.dart';
 import '../services/video_content_service.dart';
+import 'youtube_video_search_page.dart';
 
 class VideoManagementPage extends StatefulWidget {
   const VideoManagementPage({super.key});
@@ -87,13 +88,16 @@ class _VideoManagementPageState extends State<VideoManagementPage> {
     }
   }
 
-  Future<void> _openEditor({VideoContent? video}) async {
+  Future<void> _openEditor({VideoContent? video, bool isImport = false}) async {
     final result = await Navigator.push<VideoContent>(
       context,
-      MaterialPageRoute(builder: (_) => VideoContentEditorPage(video: video)),
+      MaterialPageRoute(
+        builder: (_) =>
+            VideoContentEditorPage(video: video, isImport: isImport),
+      ),
     );
 
-    if (result == null) return;
+    if (result == null || !mounted) return;
 
     final saved = await _service.saveVideo(result);
 
@@ -101,7 +105,9 @@ class _VideoManagementPageState extends State<VideoManagementPage> {
 
     if (saved) {
       await _loadVideos();
+
       if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -110,6 +116,53 @@ class _VideoManagementPageState extends State<VideoManagementPage> {
         ),
       );
     }
+  }
+
+  Future<void> _searchYouTube() async {
+    final selection = await Navigator.push<YouTubeVideoSearchSelection>(
+      context,
+      MaterialPageRoute(builder: (_) => const YouTubeVideoSearchPage()),
+    );
+
+    if (!mounted || selection == null) return;
+
+    final selected = selection.video;
+    final searchLanguage = selection.searchLanguage;
+
+    final videoLanguage = switch (searchLanguage) {
+      'ru' => VideoLanguage.ru,
+      'en' => VideoLanguage.en,
+      _ => VideoLanguage.uz,
+    };
+
+    final now = DateTime.now();
+
+    final candidate = VideoContent(
+      id: 'youtube_${selected.videoId}',
+
+      // YouTube natijasi qidiruv tiliga mos maydonga joylashtiriladi.
+      // Boshqa tillardagi maydonlar muharrirda to‘ldiriladi.
+      titleUz: searchLanguage == 'uz' ? selected.title : '',
+      titleRu: searchLanguage == 'ru' ? selected.title : '',
+      titleEn: searchLanguage == 'en' ? selected.title : '',
+
+      descriptionUz: searchLanguage == 'uz' ? selected.description : '',
+      descriptionRu: searchLanguage == 'ru' ? selected.description : '',
+      descriptionEn: searchLanguage == 'en' ? selected.description : '',
+
+      category: 'it',
+      age: '9_12',
+      duration: 0,
+      level: 'beginner',
+      language: videoLanguage,
+      sourceType: VideoSourceType.youtube,
+      sourceUrl: selected.videoUrl,
+      thumbnailUrl: selected.thumbnailUrl,
+      status: VideoPublicationStatus.draft,
+      createdAt: now,
+    );
+
+    await _openEditor(video: candidate, isImport: true);
   }
 
   Future<void> _changeStatus(
@@ -206,6 +259,15 @@ class _VideoManagementPageState extends State<VideoManagementPage> {
           _text('Video boshqaruvi', 'Управление видео', 'Video management'),
         ),
         actions: [
+          IconButton(
+            tooltip: _text(
+              'YouTube’dan qidirish',
+              'Поиск на YouTube',
+              'Search YouTube',
+            ),
+            onPressed: _searchYouTube,
+            icon: const Icon(Icons.smart_display_outlined),
+          ),
           IconButton(
             tooltip: _text('Yangilash', 'Обновить', 'Refresh'),
             onPressed: _loadVideos,
@@ -593,8 +655,9 @@ class _VideoManagementPageState extends State<VideoManagementPage> {
 
 class VideoContentEditorPage extends StatefulWidget {
   final VideoContent? video;
+  final bool isImport;
 
-  const VideoContentEditorPage({super.key, this.video});
+  const VideoContentEditorPage({super.key, this.video, this.isImport = false});
 
   @override
   State<VideoContentEditorPage> createState() => _VideoContentEditorPageState();
@@ -618,8 +681,10 @@ class _VideoContentEditorPageState extends State<VideoContentEditorPage> {
   String _category = 'it';
   String _age = '9_12';
   String _level = 'beginner';
+
   VideoSourceType _sourceType = VideoSourceType.bilimHub;
   VideoLanguage _videoLanguage = VideoLanguage.uz;
+
   bool _isSaving = false;
 
   String get _language {
@@ -652,11 +717,13 @@ class _VideoContentEditorPageState extends State<VideoContentEditorPage> {
     _descriptionUz = TextEditingController(text: video?.descriptionUz ?? '');
     _descriptionRu = TextEditingController(text: video?.descriptionRu ?? '');
     _descriptionEn = TextEditingController(text: video?.descriptionEn ?? '');
+
     _duration = TextEditingController(
       text: video == null || video.duration == 0
           ? ''
           : video.duration.toString(),
     );
+
     _sourceUrl = TextEditingController(text: video?.sourceUrl ?? '');
     _thumbnailUrl = TextEditingController(text: video?.thumbnailUrl ?? '');
 
@@ -682,11 +749,30 @@ class _VideoContentEditorPageState extends State<VideoContentEditorPage> {
   }
 
   Future<void> _save() async {
+    if (_isSaving) return;
+
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isSaving = true);
 
     final existing = widget.video;
+    final duration = int.tryParse(_duration.text.trim());
+
+    if (duration == null || duration <= 0) {
+      setState(() => _isSaving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _text(
+              'Video davomiyligi 1 daqiqadan kam bo‘lmasligi kerak.',
+              'Продолжительность видео должна быть не менее 1 минуты.',
+              'Video duration must be at least 1 minute.',
+            ),
+          ),
+        ),
+      );
+      return;
+    }
 
     final video = VideoContent(
       id: existing?.id ?? 'video_${DateTime.now().microsecondsSinceEpoch}',
@@ -698,7 +784,7 @@ class _VideoContentEditorPageState extends State<VideoContentEditorPage> {
       descriptionEn: _descriptionEn.text.trim(),
       category: _category,
       age: _age,
-      duration: int.parse(_duration.text.trim()),
+      duration: duration,
       level: _level,
       sourceType: _sourceType,
       language: _videoLanguage,
@@ -747,13 +833,16 @@ class _VideoContentEditorPageState extends State<VideoContentEditorPage> {
 
           if (keyboardType == TextInputType.number &&
               value != null &&
-              value.trim().isNotEmpty &&
-              int.tryParse(value.trim()) == null) {
-            return _text(
-              'Butun son kiriting',
-              'Введите целое число',
-              'Enter a whole number',
-            );
+              value.trim().isNotEmpty) {
+            final number = int.tryParse(value.trim());
+
+            if (number == null || number <= 0) {
+              return _text(
+                'Musbat butun son kiriting',
+                'Введите положительное целое число',
+                'Enter a positive whole number',
+              );
+            }
           }
 
           return null;
@@ -789,7 +878,13 @@ class _VideoContentEditorPageState extends State<VideoContentEditorPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          isEditing
+          widget.isImport
+              ? _text(
+                  'YouTube videosini import qilish',
+                  'Импорт видео с YouTube',
+                  'Import YouTube video',
+                )
+              : isEditing
               ? _text('Videoni tahrirlash', 'Изменить видео', 'Edit video')
               : _text('Yangi video', 'Новое видео', 'New video'),
         ),
@@ -799,6 +894,44 @@ class _VideoContentEditorPageState extends State<VideoContentEditorPage> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (widget.isImport) ...[
+              Container(
+                padding: const EdgeInsets.all(14),
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF4DF),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFFFD58A)),
+                ),
+                child: Text(
+                  _text(
+                    'YouTube’dan olingan ma’lumotlarni tekshiring. '
+                        'Sarlavha va tavsif qidiruv tiliga mos maydonga joylashtirildi. '
+                        'Qidiruv tili videoning haqiqiy tilini kafolatlamaydi, '
+                        'shuning uchun video tilini ham tekshiring. '
+                        'O‘zbekcha sarlavha va tavsifni to‘ldiring, '
+                        'davomiyligini daqiqalarda kiriting. '
+                        'Video qoralama sifatida saqlanadi.',
+                    'Проверьте данные из YouTube. '
+                        'Название и описание помещены в поля выбранного языка поиска. '
+                        'Язык поиска не гарантирует фактический язык видео. '
+                        'Проверьте язык видео, заполните узбекские название и описание '
+                        'и укажите длительность в минутах. '
+                        'Видео сохранится как черновик.',
+                    'Review the YouTube metadata. The title and description '
+                        'were placed in the fields matching the search language. '
+                        'The search language does not guarantee the actual video language. '
+                        'Check the video language, complete the Uzbek title and description, '
+                        'and enter the duration in minutes. The video will be saved as a draft.',
+                  ),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF805500),
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            ],
             _sectionTitle(
               _text(
                 'Asosiy ma’lumotlar',
@@ -973,7 +1106,7 @@ class _VideoContentEditorPageState extends State<VideoContentEditorPage> {
               items: const [
                 DropdownMenuItem(
                   value: VideoSourceType.bilimHub,
-                  child: Text('BilimHub MP4'),
+                  child: Text('Lumio MP4'),
                 ),
                 DropdownMenuItem(
                   value: VideoSourceType.youtube,
@@ -1012,9 +1145,12 @@ class _VideoContentEditorPageState extends State<VideoContentEditorPage> {
               ),
               child: Text(
                 _text(
-                  'Haqiqiy video manbasi keyinroq ham qo‘shilishi mumkin. Manbasiz video nashr qilinmaydi.',
-                  'Источник видео можно добавить позже. Видео без источника не будет опубликовано.',
-                  'A real video source can be added later. Videos without a source cannot be published.',
+                  'Haqiqiy video manbasi keyinroq ham qo‘shilishi mumkin. '
+                      'Manbasiz video nashr qilinmaydi.',
+                  'Источник видео можно добавить позже. '
+                      'Видео без источника не будет опубликовано.',
+                  'A real video source can be added later. '
+                      'Videos without a source cannot be published.',
                 ),
                 style: const TextStyle(fontSize: 13),
               ),

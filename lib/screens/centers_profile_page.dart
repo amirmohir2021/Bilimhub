@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class CentersProfilePage extends StatelessWidget {
@@ -70,11 +69,7 @@ class CentersProfilePage extends StatelessWidget {
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.school_outlined,
-                  color: Colors.white,
-                  size: 34,
-                ),
+                Icon(Icons.school_outlined, color: Colors.white, size: 34),
                 SizedBox(height: 12),
                 Text(
                   'Ta’lim yo‘lingiz yagona profilda!',
@@ -87,7 +82,7 @@ class CentersProfilePage extends StatelessWidget {
                 SizedBox(height: 8),
                 Text(
                   'O‘qigan markazlaringiz, kurslaringiz, '
-                      'davomat va natijalaringiz shu yerda jamlanadi.',
+                  'davomat va natijalaringiz shu yerda jamlanadi.',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 13,
@@ -100,10 +95,7 @@ class CentersProfilePage extends StatelessWidget {
           const SizedBox(height: 22),
           const Text(
             'Markaz bo‘limlari',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
           ...sections.map((section) {
@@ -135,17 +127,14 @@ class CentersProfilePage extends StatelessWidget {
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.verified_user_outlined,
-                  color: primaryColor,
-                ),
+                Icon(Icons.verified_user_outlined, color: primaryColor),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'Markaz tomonidan tasdiqlangan kurslar, '
-                        'davomat, baholar va sertifikatlar alohida '
-                        'belgilanadi. O‘quvchi kiritgan ma’lumotlar '
-                        'rasmiy tasdiq hisoblanmaydi.',
+                    'davomat, baholar va sertifikatlar alohida '
+                    'belgilanadi. O‘quvchi kiritgan ma’lumotlar '
+                    'rasmiy tasdiq hisoblanmaydi.',
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.black87,
@@ -186,10 +175,7 @@ class _CenterSectionCard extends StatelessWidget {
         side: const BorderSide(color: Color(0xFFE9EDF5)),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 7,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         leading: Container(
           width: 44,
           height: 44,
@@ -197,29 +183,17 @@ class _CenterSectionCard extends StatelessWidget {
             color: const Color(0xFFEAF0FF),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(
-            icon,
-            color: CentersProfilePage.primaryColor,
-          ),
+          child: Icon(icon, color: CentersProfilePage.primaryColor),
         ),
         title: Text(
           title,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            description,
-            style: const TextStyle(fontSize: 12),
-          ),
+          child: Text(description, style: const TextStyle(fontSize: 12)),
         ),
-        trailing: const Icon(
-          Icons.chevron_right,
-          color: Colors.grey,
-        ),
+        trailing: const Icon(Icons.chevron_right, color: Colors.grey),
         onTap: onTap,
       ),
     );
@@ -241,10 +215,7 @@ class CenterDetailPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: CentersProfilePage.backgroundColor,
       appBar: AppBar(
-        title: Text(
-          title,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
         elevation: 0,
@@ -281,18 +252,12 @@ class CenterDetailPage extends StatelessWidget {
               Text(
                 description,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.black54,
-                  height: 1.5,
-                ),
+                style: const TextStyle(color: Colors.black54, height: 1.5),
               ),
               const SizedBox(height: 20),
               const Text(
                 'Hozircha ma’lumot mavjud emas.',
-                style: TextStyle(
-                  color: Colors.black54,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: Colors.black54, fontSize: 13),
               ),
             ],
           ),

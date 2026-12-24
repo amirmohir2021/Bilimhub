@@ -1,6 +1,1 @@
-
-enum AuthMethod {
-  phone,
-  email,
-  google,
-}
+enum AuthMethod { phone, email, google }

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,7 +14,7 @@ class AppTheme {
   AppTheme._();
 
   static final ValueNotifier<ThemeMode> themeModeNotifier =
-  ValueNotifier<ThemeMode>(ThemeMode.system);
+      ValueNotifier<ThemeMode>(ThemeMode.system);
 
   static ThemeData get lightTheme {
     return ThemeData(
@@ -50,9 +49,7 @@ class AppTheme {
         foregroundColor: Colors.white,
         elevation: 0,
       ),
-      cardTheme: const CardThemeData(
-        color: Color(0xFF1B2433),
-      ),
+      cardTheme: const CardThemeData(color: Color(0xFF1B2433)),
       fontFamily: 'Roboto',
     );
   }

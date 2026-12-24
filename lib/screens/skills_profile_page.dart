@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class SkillsProfilePage extends StatelessWidget {
@@ -48,9 +47,7 @@ class SkillsProfilePage extends StatelessWidget {
   void openSection(BuildContext context, Map<String, dynamic> section) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => _SkillDetailPage(section: section),
-      ),
+      MaterialPageRoute(builder: (_) => _SkillDetailPage(section: section)),
     );
   }
 
@@ -77,11 +74,7 @@ class SkillsProfilePage extends StatelessWidget {
             ),
             child: const Row(
               children: [
-                Icon(
-                  Icons.psychology_rounded,
-                  size: 42,
-                  color: primaryColor,
-                ),
+                Icon(Icons.psychology_rounded, size: 42, color: primaryColor),
                 SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -97,10 +90,7 @@ class SkillsProfilePage extends StatelessWidget {
                       SizedBox(height: 5),
                       Text(
                         'Bilim va tajribam asosida shakllanadigan qobiliyatlarim.',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          height: 1.4,
-                        ),
+                        style: TextStyle(color: Colors.grey, height: 1.4),
                       ),
                     ],
                   ),
@@ -111,14 +101,11 @@ class SkillsProfilePage extends StatelessWidget {
           const SizedBox(height: 22),
           const Text(
             'Ko‘nikma yo‘nalishlari',
-            style: TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
           ...sections.map(
-                (section) => _SkillMenuItem(
+            (section) => _SkillMenuItem(
               icon: section['icon'] as IconData,
               title: section['title'] as String,
               subtitle: section['subtitle'] as String,
@@ -135,10 +122,7 @@ class SkillsProfilePage extends StatelessWidget {
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.info_outline_rounded,
-                  color: primaryColor,
-                ),
+                Icon(Icons.info_outline_rounded, color: primaryColor),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -254,10 +238,7 @@ class _SkillDetailPage extends StatelessWidget {
                 Text(
                   section['details'] as String,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    height: 1.5,
-                  ),
+                  style: const TextStyle(color: Colors.grey, height: 1.5),
                 ),
               ],
             ),
@@ -286,10 +267,7 @@ class _SkillDetailPage extends StatelessWidget {
                 Text(
                   'Ko‘nikmalaringiz o‘quv faoliyati, loyihalar va tasdiqlangan baholashlar orqali shakllanadi.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.grey,
-                    height: 1.4,
-                  ),
+                  style: TextStyle(color: Colors.grey, height: 1.4),
                 ),
               ],
             ),

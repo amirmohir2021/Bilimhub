@@ -108,9 +108,9 @@ class _DiscoveryProjectsPageState extends State<DiscoveryProjectsPage> {
           'en': 'Open Python.',
         },
         {
-          'uz': 'print("Salom, BilimHub!") kodini yoz.',
-          'ru': 'Напиши print("Привет, BilimHub!").',
-          'en': 'Write print("Hello, BilimHub!").',
+          'uz': 'print("Salom, Lumio!") kodini yoz.',
+          'ru': 'Напиши print("Привет, Lumio!").',
+          'en': 'Write print("Hello, Lumio!").',
         },
         {
           'uz': 'Dasturni ishga tushir va natijani kuzat.',

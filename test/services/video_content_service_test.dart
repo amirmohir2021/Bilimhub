@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:bilimhub/models/video_content.dart';
-import 'package:bilimhub/services/video_content_service.dart';
+import 'package:lumio/models/video_content.dart';
+import 'package:lumio/services/video_content_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

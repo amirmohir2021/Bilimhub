@@ -1,4 +1,3 @@
-
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SecureTokenStorage {
@@ -15,16 +14,10 @@ class SecureTokenStorage {
       throw ArgumentError('Access token bo‘sh bo‘lishi mumkin emas');
     }
 
-    await _storage.write(
-      key: _accessTokenKey,
-      value: accessToken,
-    );
+    await _storage.write(key: _accessTokenKey, value: accessToken);
 
     if (refreshToken != null && refreshToken.trim().isNotEmpty) {
-      await _storage.write(
-        key: _refreshTokenKey,
-        value: refreshToken,
-      );
+      await _storage.write(key: _refreshTokenKey, value: refreshToken);
     } else {
       await _storage.delete(key: _refreshTokenKey);
     }

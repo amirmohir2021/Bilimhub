@@ -1,8 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'app/bilimhub_app.dart';
+import 'app/lumio_app.dart';
 import 'core/config/supabase_config.dart';
 import 'core/localization/app_localizations.dart';
 import 'core/services/demo_profile_service.dart';
@@ -24,5 +23,5 @@ Future<void> main() async {
     );
   }
 
-  runApp(const BilimHubApp());
+  runApp(const LumioApp());
 }

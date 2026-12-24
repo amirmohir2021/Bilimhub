@@ -1,4 +1,3 @@
-
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -62,9 +61,7 @@ class _ChildLinkCodePageState extends State<ChildLinkCodePage> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Kod yaratishda xatolik yuz berdi.'),
-        ),
+        const SnackBar(content: Text('Kod yaratishda xatolik yuz berdi.')),
       );
     }
   }
@@ -88,20 +85,14 @@ class _ChildLinkCodePageState extends State<ChildLinkCodePage> {
           const Text(
             'Bog‘lash kodi',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           const Text(
             'Ota-onangiz ushbu kod yoki QR-kod orqali '
-                'sizning hisobingizni bog‘lashi mumkin.',
+            'sizning hisobingizni bog‘lashi mumkin.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.grey,
-              height: 1.5,
-            ),
+            style: TextStyle(color: Colors.grey, height: 1.5),
           ),
           const SizedBox(height: 25),
 
@@ -138,10 +129,7 @@ class _ChildLinkCodePageState extends State<ChildLinkCodePage> {
                       ? 'Yangi kod yaratish tugmasini bosing'
                       : 'Kod ota-onangizga berish uchun tayyor',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey,
-                  ),
+                  style: const TextStyle(fontSize: 12, color: Colors.grey),
                 ),
                 const SizedBox(height: 18),
                 SizedBox(
@@ -150,9 +138,7 @@ class _ChildLinkCodePageState extends State<ChildLinkCodePage> {
                     onPressed: isGenerating ? null : generateCode,
                     icon: const Icon(Icons.refresh_rounded),
                     label: Text(
-                      isGenerating
-                          ? 'Yaratilmoqda...'
-                          : 'Yangi kod yaratish',
+                      isGenerating ? 'Yaratilmoqda...' : 'Yangi kod yaratish',
                     ),
                   ),
                 ),
@@ -172,10 +158,7 @@ class _ChildLinkCodePageState extends State<ChildLinkCodePage> {
               children: [
                 const Text(
                   'QR-KOD',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 const SizedBox(height: 18),
                 Container(
@@ -186,30 +169,30 @@ class _ChildLinkCodePageState extends State<ChildLinkCodePage> {
                   ),
                   child: generatedCode == null
                       ? const SizedBox(
-                    width: 190,
-                    height: 190,
-                    child: Center(
-                      child: Icon(
-                        Icons.qr_code_2_rounded,
-                        size: 100,
-                        color: Colors.grey,
-                      ),
-                    ),
-                  )
+                          width: 190,
+                          height: 190,
+                          child: Center(
+                            child: Icon(
+                              Icons.qr_code_2_rounded,
+                              size: 100,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        )
                       : QrImageView(
-                    data: qrData!,
-                    version: QrVersions.auto,
-                    size: 190,
-                    backgroundColor: Colors.white,
-                    eyeStyle: const QrEyeStyle(
-                      eyeShape: QrEyeShape.square,
-                      color: primaryColor,
-                    ),
-                    dataModuleStyle: const QrDataModuleStyle(
-                      dataModuleShape: QrDataModuleShape.square,
-                      color: Colors.black,
-                    ),
-                  ),
+                          data: qrData!,
+                          version: QrVersions.auto,
+                          size: 190,
+                          backgroundColor: Colors.white,
+                          eyeStyle: const QrEyeStyle(
+                            eyeShape: QrEyeShape.square,
+                            color: primaryColor,
+                          ),
+                          dataModuleStyle: const QrDataModuleStyle(
+                            dataModuleShape: QrDataModuleShape.square,
+                            color: Colors.black,
+                          ),
+                        ),
                 ),
                 const SizedBox(height: 15),
                 Text(
@@ -217,10 +200,7 @@ class _ChildLinkCodePageState extends State<ChildLinkCodePage> {
                       ? 'QR-kod yaratish uchun avval kod yarating.'
                       : 'Ushbu QR-kod sizning bog‘lash kodingizni saqlaydi.',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    height: 1.4,
-                  ),
+                  style: const TextStyle(color: Colors.grey, height: 1.4),
                 ),
               ],
             ),
@@ -237,16 +217,13 @@ class _ChildLinkCodePageState extends State<ChildLinkCodePage> {
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.security_rounded,
-                  color: primaryColor,
-                ),
+                Icon(Icons.security_rounded, color: primaryColor),
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Bu hozircha telefon ichida ishlaydigan '
-                        'namoyish mexanizmi. Haqiqiy xavfsiz bog‘lash '
-                        'uchun server orqali tekshirish kerak.',
+                    'namoyish mexanizmi. Haqiqiy xavfsiz bog‘lash '
+                    'uchun server orqali tekshirish kerak.',
                     style: TextStyle(fontSize: 13),
                   ),
                 ),

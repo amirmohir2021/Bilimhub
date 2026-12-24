@@ -46,7 +46,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
     const translations = <String, Map<String, String>>{
       'uz': {
         'page_title': 'Video kutubxonasi',
-        'header_title': 'BilimHub Video kutubxonasi',
+        'header_title': 'Lumio Video kutubxonasi',
         'header_subtitle':
             'Qiziqarli videolar orqali yangi bilimlarni kashf et!',
         'topics': 'Mavzu',
@@ -103,7 +103,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
       },
       'ru': {
         'page_title': 'Видеотека',
-        'header_title': 'Видеотека BilimHub',
+        'header_title': 'Видеотека Lumio',
         'header_subtitle': 'Открывай новые знания с помощью интересных видео!',
         'topics': 'Темы',
         'saved': 'Сохранено',
@@ -159,7 +159,7 @@ class _VideoLibraryPageState extends State<VideoLibraryPage> {
       },
       'en': {
         'page_title': 'Video Library',
-        'header_title': 'BilimHub Video Library',
+        'header_title': 'Lumio Video Library',
         'header_subtitle': 'Discover new knowledge through engaging videos!',
         'topics': 'Topics',
         'saved': 'Saved',

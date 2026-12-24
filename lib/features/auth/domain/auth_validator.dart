@@ -1,4 +1,3 @@
-
 class AuthValidator {
   static String? validatePhone(String value) {
     final phone = value.trim().replaceAll(RegExp(r'[\s()-]'), '');
@@ -29,6 +28,18 @@ class AuthValidator {
 
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
       return 'Email manzili noto‘g‘ri';
+    }
+
+    return null;
+  }
+
+  static String? validatePassword(String value) {
+    if (value.isEmpty) {
+      return 'Parolni kiriting';
+    }
+
+    if (value.length < 8) {
+      return 'Parol kamida 8 ta belgidan iborat bo‘lishi kerak';
     }
 
     return null;

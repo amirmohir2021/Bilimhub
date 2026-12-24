@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class ResumeProfilePage extends StatelessWidget {
@@ -35,13 +34,15 @@ class ResumeProfilePage extends StatelessWidget {
       title: 'Loyihalar',
       subtitle: 'Shaxsiy va jamoaviy ishlar',
       icon: Icons.work_outline,
-      description: 'Yaratgan loyihalaringiz, vazifalaringiz va portfolio materiallari.',
+      description:
+          'Yaratgan loyihalaringiz, vazifalaringiz va portfolio materiallari.',
     ),
     ResumeSection(
       title: 'Yutuqlar va sertifikatlar',
       subtitle: 'Diplom, mukofot va natijalar',
       icon: Icons.workspace_premium_outlined,
-      description: 'Sertifikatlar, diplomlar, olimpiada va musobaqa natijalari.',
+      description:
+          'Sertifikatlar, diplomlar, olimpiada va musobaqa natijalari.',
     ),
     ResumeSection(
       title: 'Ish va amaliyot tajribasi',
@@ -81,7 +82,7 @@ class ResumeProfilePage extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           ...sections.map(
-                (section) => ResumeSectionCard(
+            (section) => ResumeSectionCard(
               section: section,
               onTap: () {
                 Navigator.push(
@@ -122,7 +123,7 @@ class ResumeProfilePage extends StatelessWidget {
           ),
           SizedBox(height: 8),
           Text(
-            'BilimHub orqali to‘plagan bilimlaringiz, loyihalaringiz va tajribangizni yagona professional profilda jamlang.',
+            'Lumio orqali to‘plagan bilimlaringiz, loyihalaringiz va tajribangizni yagona professional profilda jamlang.',
             style: TextStyle(color: Colors.white, fontSize: 14, height: 1.5),
           ),
         ],
@@ -188,14 +189,9 @@ class ResumeSectionCard extends StatelessWidget {
       color: Colors.white,
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 10),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 8,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: Container(
           width: 46,
           height: 46,
@@ -203,10 +199,7 @@ class ResumeSectionCard extends StatelessWidget {
             color: const Color(0xFFEAF0FF),
             borderRadius: BorderRadius.circular(13),
           ),
-          child: Icon(
-            section.icon,
-            color: ResumeProfilePage.primaryColor,
-          ),
+          child: Icon(section.icon, color: ResumeProfilePage.primaryColor),
         ),
         title: Text(
           section.title,
@@ -223,10 +216,7 @@ class ResumeSectionCard extends StatelessWidget {
 class ResumeDetailPage extends StatelessWidget {
   final ResumeSection section;
 
-  const ResumeDetailPage({
-    super.key,
-    required this.section,
-  });
+  const ResumeDetailPage({super.key, required this.section});
 
   @override
   Widget build(BuildContext context) {

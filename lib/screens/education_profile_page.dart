@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class EducationProfilePage extends StatelessWidget {
@@ -95,11 +94,7 @@ class EducationProfilePage extends StatelessWidget {
             ),
             child: const Row(
               children: [
-                Icon(
-                  Icons.school_rounded,
-                  size: 42,
-                  color: primaryColor,
-                ),
+                Icon(Icons.school_rounded, size: 42, color: primaryColor),
                 SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -115,10 +110,7 @@ class EducationProfilePage extends StatelessWidget {
                       SizedBox(height: 5),
                       Text(
                         'O‘qish jarayonim va natijalarim bir joyda jamlanadi.',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          height: 1.4,
-                        ),
+                        style: TextStyle(color: Colors.grey, height: 1.4),
                       ),
                     ],
                   ),
@@ -129,14 +121,11 @@ class EducationProfilePage extends StatelessWidget {
           const SizedBox(height: 22),
           const Text(
             'Ta’lim bo‘limlari',
-            style: TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
           ...sections.map(
-                (section) => _EducationMenuItem(
+            (section) => _EducationMenuItem(
               icon: section['icon'] as IconData,
               title: section['title'] as String,
               subtitle: section['subtitle'] as String,
@@ -249,10 +238,7 @@ class _EducationSectionPage extends StatelessWidget {
                   Text(
                     section['details'] as String,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.grey,
-                      height: 1.5,
-                    ),
+                    style: const TextStyle(color: Colors.grey, height: 1.5),
                   ),
                 ],
               ),
@@ -281,10 +267,7 @@ class _EducationSectionPage extends StatelessWidget {
                   Text(
                     'O‘quv faoliyatingiz boshlangach, tegishli ma’lumotlar shu yerda avtomatik ko‘rinadi.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.grey,
-                      height: 1.4,
-                    ),
+                    style: TextStyle(color: Colors.grey, height: 1.4),
                   ),
                 ],
               ),

@@ -4,14 +4,14 @@ import '../core/localization/app_localizations.dart';
 import '../core/theme/app_theme.dart';
 import '../screens/main_screen.dart';
 
-class BilimHubApp extends StatefulWidget {
-  const BilimHubApp({super.key});
+class LumioApp extends StatefulWidget {
+  const LumioApp({super.key});
 
   @override
-  State<BilimHubApp> createState() => _BilimHubAppState();
+  State<LumioApp> createState() => _LumioAppState();
 }
 
-class _BilimHubAppState extends State<BilimHubApp> {
+class _LumioAppState extends State<LumioApp> {
   @override
   void initState() {
     super.initState();
@@ -28,7 +28,7 @@ class _BilimHubAppState extends State<BilimHubApp> {
           builder: (context, currentTheme, child) {
             return MaterialApp(
               debugShowCheckedModeBanner: false,
-              title: 'BilimHub',
+              title: 'Lumio',
               theme: AppTheme.lightTheme,
               darkTheme: AppTheme.darkTheme,
               themeMode: currentTheme,

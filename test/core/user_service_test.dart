@@ -1,11 +1,10 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:bilimhub/core/services/user_service.dart';
-import 'package:bilimhub/data/models/user_model.dart';
-import 'package:bilimhub/data/models/user_role.dart';
-import 'package:bilimhub/data/repositories/local_user_repository.dart';
+import 'package:lumio/core/services/user_service.dart';
+import 'package:lumio/data/models/user_model.dart';
+import 'package:lumio/data/models/user_role.dart';
+import 'package:lumio/data/repositories/local_user_repository.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -23,9 +22,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
 
-    userService = UserService(
-      repository: LocalUserRepository(),
-    );
+    userService = UserService(repository: LocalUserRepository());
   });
 
   test('UserService boshlang‘ich holatda ishga tushadi', () async {
@@ -44,9 +41,7 @@ void main() {
   test('UserService foydalanuvchini yangilaydi', () async {
     await userService.createUser(user);
 
-    final updatedUser = user.copyWith(
-      firstName: 'Jasur',
-    );
+    final updatedUser = user.copyWith(firstName: 'Jasur');
 
     await userService.updateUser(updatedUser);
 

@@ -1,11 +1,10 @@
-
 class AppValidators {
   AppValidators._();
 
   static String? requiredField(
-      String? value, {
-        String fieldName = 'Bu maydon',
-      }) {
+    String? value, {
+    String fieldName = 'Bu maydon',
+  }) {
     if (value == null || value.trim().isEmpty) {
       return '$fieldName kiritilishi shart';
     }
@@ -14,10 +13,7 @@ class AppValidators {
   }
 
   static String? name(String? value) {
-    final requiredError = requiredField(
-      value,
-      fieldName: 'Ism',
-    );
+    final requiredError = requiredField(value, fieldName: 'Ism');
 
     if (requiredError != null) return requiredError;
 

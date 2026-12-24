@@ -1,7 +1,7 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../../../data/models/user_model.dart';
+import '../../../data/models/user_role.dart';
 import '../domain/auth_service.dart';
 import '../domain/auth_status.dart';
 
@@ -13,11 +13,15 @@ class AuthController extends ChangeNotifier {
   AuthStatus _status = AuthStatus.initial;
   UserModel? _user;
   String? _errorMessage;
+  String? _noticeMessage;
 
   AuthStatus get status => _status;
   UserModel? get user => _user;
   String? get errorMessage => _errorMessage;
+  String? get noticeMessage => _noticeMessage;
+
   bool get isAuthenticated => _status == AuthStatus.authenticated;
+  bool get isLoading => _status == AuthStatus.loading;
 
   Future<void> checkAuthStatus() async {
     _setLoading();
@@ -28,7 +32,44 @@ class AuthController extends ChangeNotifier {
           ? AuthStatus.unauthenticated
           : AuthStatus.authenticated;
     } catch (e) {
-      _setError('Foydalanuvchi holatini tekshirishda xatolik yuz berdi');
+      _setError(_readableError(e));
+    }
+
+    notifyListeners();
+  }
+
+  Future<void> signUpWithEmail({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String password,
+    required UserRole role,
+  }) async {
+    _setLoading();
+
+    try {
+      _user = await _authService.signUpWithEmail(
+        firstName: firstName,
+        lastName: lastName,
+        email: email,
+        password: password,
+        role: role,
+      );
+
+      final currentUser = await _authService.getCurrentUser();
+
+      if (currentUser == null) {
+        _user = null;
+        _status = AuthStatus.unauthenticated;
+        _noticeMessage =
+            'Akkaunt yaratildi. Email manzilingizga yuborilgan '
+            'tasdiqlash havolasi orqali hisobingizni faollashtiring.';
+      } else {
+        _user = currentUser;
+        _status = AuthStatus.authenticated;
+      }
+    } catch (e) {
+      _setError(_readableError(e));
     }
 
     notifyListeners();
@@ -40,8 +81,9 @@ class AuthController extends ChangeNotifier {
     try {
       await _authService.sendPhoneCode(phoneNumber);
       _status = AuthStatus.unauthenticated;
+      _noticeMessage = 'SMS-kod telefon raqamingizga yuborildi.';
     } catch (e) {
-      _setError(e.toString());
+      _setError(_readableError(e));
     }
 
     notifyListeners();
@@ -60,7 +102,7 @@ class AuthController extends ChangeNotifier {
       );
       _status = AuthStatus.authenticated;
     } catch (e) {
-      _setError(e.toString());
+      _setError(_readableError(e));
     }
 
     notifyListeners();
@@ -79,7 +121,7 @@ class AuthController extends ChangeNotifier {
       );
       _status = AuthStatus.authenticated;
     } catch (e) {
-      _setError(e.toString());
+      _setError(_readableError(e));
     }
 
     notifyListeners();
@@ -92,7 +134,7 @@ class AuthController extends ChangeNotifier {
       _user = await _authService.signInWithGoogle();
       _status = AuthStatus.authenticated;
     } catch (e) {
-      _setError(e.toString());
+      _setError(_readableError(e));
     }
 
     notifyListeners();
@@ -106,7 +148,7 @@ class AuthController extends ChangeNotifier {
       _user = null;
       _status = AuthStatus.unauthenticated;
     } catch (e) {
-      _setError('Hisobdan chiqishda xatolik yuz berdi');
+      _setError(_readableError(e));
     }
 
     notifyListeners();
@@ -117,14 +159,46 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void clearNotice() {
+    _noticeMessage = null;
+    notifyListeners();
+  }
+
   void _setLoading() {
     _status = AuthStatus.loading;
     _errorMessage = null;
+    _noticeMessage = null;
     notifyListeners();
   }
 
   void _setError(String message) {
     _status = AuthStatus.error;
     _errorMessage = message;
+  }
+
+  String _readableError(Object error) {
+    final message = error.toString();
+
+    if (message.contains('Invalid login credentials')) {
+      return 'Email yoki parol noto‘g‘ri.';
+    }
+
+    if (message.contains('User already registered')) {
+      return 'Bu email orqali akkaunt avval yaratilgan.';
+    }
+
+    if (message.contains('Email not confirmed')) {
+      return 'Email manzilingiz hali tasdiqlanmagan.';
+    }
+
+    if (message.startsWith('Bad state:')) {
+      return message.replaceFirst('Bad state:', '').trim();
+    }
+
+    if (error is ArgumentError) {
+      return error.message.toString();
+    }
+
+    return message.replaceFirst('Exception:', '').trim();
   }
 }

@@ -1,7 +1,6 @@
-
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bilimhub/features/auth/data/secure_token_storage.dart';
+import 'package:lumio/features/auth/data/secure_token_storage.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -14,25 +13,25 @@ void main() {
 
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
-      switch (call.method) {
-        case 'write':
-          final args = Map<String, dynamic>.from(call.arguments as Map);
-          values[args['key'] as String] = args['value'] as String;
-          return null;
+          switch (call.method) {
+            case 'write':
+              final args = Map<String, dynamic>.from(call.arguments as Map);
+              values[args['key'] as String] = args['value'] as String;
+              return null;
 
-        case 'read':
-          final args = Map<String, dynamic>.from(call.arguments as Map);
-          return values[args['key'] as String];
+            case 'read':
+              final args = Map<String, dynamic>.from(call.arguments as Map);
+              return values[args['key'] as String];
 
-        case 'delete':
-          final args = Map<String, dynamic>.from(call.arguments as Map);
-          values.remove(args['key'] as String);
-          return null;
+            case 'delete':
+              final args = Map<String, dynamic>.from(call.arguments as Map);
+              values.remove(args['key'] as String);
+              return null;
 
-        default:
-          return null;
-      }
-    });
+            default:
+              return null;
+          }
+        });
   });
 
   tearDown(() {
@@ -80,9 +79,6 @@ void main() {
   test('Bo‘sh access token saqlanmasligi kerak', () async {
     final storage = SecureTokenStorage();
 
-    expect(
-          () => storage.saveTokens(accessToken: '  '),
-      throwsArgumentError,
-    );
+    expect(() => storage.saveTokens(accessToken: '  '), throwsArgumentError);
   });
 }

@@ -40,22 +40,16 @@ class FamilyLinkConfirmationPage extends StatelessWidget {
           const Text(
             'Farzandingiz bilan bog‘lanish',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 8),
 
           const Text(
             'Bog‘lanish so‘rovini ko‘rib chiqing va '
-                'qaroringizni tasdiqlang.',
+            'qaroringizni tasdiqlang.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.grey,
-              height: 1.5,
-            ),
+            style: TextStyle(color: Colors.grey, height: 1.5),
           ),
 
           const SizedBox(height: 28),
@@ -81,19 +75,13 @@ class FamilyLinkConfirmationPage extends StatelessWidget {
                 SizedBox(height: 14),
                 Text(
                   'Farzand profili',
-                  style: TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
                 ),
                 SizedBox(height: 6),
                 Text(
                   'Profil ma’lumotlari serverdan olinadi',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.grey,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: Colors.grey, fontSize: 12),
                 ),
                 SizedBox(height: 12),
                 Text(
@@ -121,10 +109,7 @@ class FamilyLinkConfirmationPage extends StatelessWidget {
               children: [
                 const Text(
                   'Bog‘langandan keyin ko‘rishingiz mumkin:',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 18),
                 _PermissionItem(
@@ -133,7 +118,7 @@ class FamilyLinkConfirmationPage extends StatelessWidget {
                 ),
                 _PermissionItem(
                   icon: Icons.search_rounded,
-                  title: 'BilimHub ichidagi qidiruvlar',
+                  title: 'Lumio ichidagi qidiruvlar',
                 ),
                 _PermissionItem(
                   icon: Icons.interests_rounded,
@@ -159,20 +144,14 @@ class FamilyLinkConfirmationPage extends StatelessWidget {
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.lock_outline_rounded,
-                  color: primaryColor,
-                ),
+                Icon(Icons.lock_outline_rounded, color: primaryColor),
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Bu ma’lumotlar faqat BilimHub ichidagi '
-                        'faoliyatga tegishli. Farzand bog‘lanish '
-                        'haqida xabardor qilinadi.',
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.5,
-                    ),
+                    'Bu ma’lumotlar faqat Lumio ichidagi '
+                    'faoliyatga tegishli. Farzand bog‘lanish '
+                    'haqida xabardor qilinadi.',
+                    style: TextStyle(fontSize: 13, height: 1.5),
                   ),
                 ),
               ],
@@ -223,10 +202,7 @@ class _PermissionItem extends StatelessWidget {
   final IconData icon;
   final String title;
 
-  const _PermissionItem({
-    required this.icon,
-    required this.title,
-  });
+  const _PermissionItem({required this.icon, required this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -234,18 +210,9 @@ class _PermissionItem extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 15),
       child: Row(
         children: [
-          Icon(
-            icon,
-            color: const Color(0xFF3468F5),
-            size: 23,
-          ),
+          Icon(icon, color: const Color(0xFF3468F5), size: 23),
           const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(fontSize: 14),
-            ),
-          ),
+          Expanded(child: Text(title, style: const TextStyle(fontSize: 14))),
         ],
       ),
     );

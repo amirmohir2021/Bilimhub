@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class MentorsProfilePage extends StatelessWidget {
@@ -87,7 +86,7 @@ class MentorsProfilePage extends StatelessWidget {
                 SizedBox(height: 8),
                 Text(
                   'Mentorlarning tavsiyalari, baholari va '
-                      'rivojlanishingiz bo‘yicha fikrlari shu yerda jamlanadi.',
+                  'rivojlanishingiz bo‘yicha fikrlari shu yerda jamlanadi.',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 13,
@@ -100,10 +99,7 @@ class MentorsProfilePage extends StatelessWidget {
           const SizedBox(height: 22),
           const Text(
             'Mentorlik bo‘limlari',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
           ...sections.map((section) {
@@ -135,16 +131,13 @@ class MentorsProfilePage extends StatelessWidget {
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.verified_user_outlined,
-                  color: primaryColor,
-                ),
+                Icon(Icons.verified_user_outlined, color: primaryColor),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Faqat BilimHub tomonidan tekshirilgan '
-                        'mentorlarning rasmiy baholari va tasdiqlari '
-                        'ishonchli natija sifatida ko‘rsatiladi.',
+                    'Faqat Lumio tomonidan tekshirilgan '
+                    'mentorlarning rasmiy baholari va tasdiqlari '
+                    'ishonchli natija sifatida ko‘rsatiladi.',
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.black87,
@@ -185,10 +178,7 @@ class _MentorSectionCard extends StatelessWidget {
         side: const BorderSide(color: Color(0xFFE9EDF5)),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 7,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         leading: Container(
           width: 44,
           height: 44,
@@ -196,29 +186,17 @@ class _MentorSectionCard extends StatelessWidget {
             color: const Color(0xFFEAF0FF),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(
-            icon,
-            color: MentorsProfilePage.primaryColor,
-          ),
+          child: Icon(icon, color: MentorsProfilePage.primaryColor),
         ),
         title: Text(
           title,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            description,
-            style: const TextStyle(fontSize: 12),
-          ),
+          child: Text(description, style: const TextStyle(fontSize: 12)),
         ),
-        trailing: const Icon(
-          Icons.chevron_right,
-          color: Colors.grey,
-        ),
+        trailing: const Icon(Icons.chevron_right, color: Colors.grey),
         onTap: onTap,
       ),
     );
@@ -240,10 +218,7 @@ class MentorDetailPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: MentorsProfilePage.backgroundColor,
       appBar: AppBar(
-        title: Text(
-          title,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
         elevation: 0,
@@ -280,18 +255,12 @@ class MentorDetailPage extends StatelessWidget {
               Text(
                 description,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.black54,
-                  height: 1.5,
-                ),
+                style: const TextStyle(color: Colors.black54, height: 1.5),
               ),
               const SizedBox(height: 20),
               const Text(
                 'Hozircha ma’lumot mavjud emas.',
-                style: TextStyle(
-                  color: Colors.black54,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: Colors.black54, fontSize: 13),
               ),
             ],
           ),

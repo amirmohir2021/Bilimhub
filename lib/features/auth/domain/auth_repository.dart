@@ -1,7 +1,15 @@
-
 import '../../../data/models/user_model.dart';
+import '../../../data/models/user_role.dart';
 
 abstract class AuthRepository {
+  Future<UserModel> signUpWithEmail({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String password,
+    required UserRole role,
+  });
+
   Future<void> sendPhoneCode(String phoneNumber);
 
   Future<UserModel> verifyPhoneCode({

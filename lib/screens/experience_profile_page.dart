@@ -1,4 +1,3 @@
-﻿
 import 'package:flutter/material.dart';
 
 class ExperienceProfilePage extends StatelessWidget {
@@ -87,7 +86,7 @@ class ExperienceProfilePage extends StatelessWidget {
                 SizedBox(height: 7),
                 Text(
                   'Amaliyot, ish faoliyati, bajargan vazifalar va '
-                      'rahbarlar bahosi shu yerda jamlanadi.',
+                  'rahbarlar bahosi shu yerda jamlanadi.',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 13,
@@ -99,15 +98,13 @@ class ExperienceProfilePage extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           ...sections.map(
-                (section) => ExperienceSectionCard(
+            (section) => ExperienceSectionCard(
               section: section,
               onTap: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => ExperienceDetailPage(
-                      section: section,
-                    ),
+                    builder: (_) => ExperienceDetailPage(section: section),
                   ),
                 );
               },
@@ -124,16 +121,13 @@ class ExperienceProfilePage extends StatelessWidget {
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.info_outline_rounded,
-                  color: primaryColor,
-                ),
+                Icon(Icons.info_outline_rounded, color: primaryColor),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'O‘zingiz kiritgan tajriba ma’lumotlari va '
-                        'tashkilot yoki rahbar tomonidan tasdiqlangan '
-                        'tajriba alohida ko‘rsatiladi.',
+                    'tashkilot yoki rahbar tomonidan tasdiqlangan '
+                    'tajriba alohida ko‘rsatiladi.',
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.black54,
@@ -183,10 +177,7 @@ class ExperienceSectionCard extends StatelessWidget {
         side: const BorderSide(color: Color(0xFFE8ECF3)),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 7,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         leading: Container(
           width: 46,
           height: 46,
@@ -194,26 +185,17 @@ class ExperienceSectionCard extends StatelessWidget {
             color: const Color(0xFFEAF0FF),
             borderRadius: BorderRadius.circular(13),
           ),
-          child: Icon(
-            section.icon,
-            color: ExperienceProfilePage.primaryColor,
-          ),
+          child: Icon(section.icon, color: ExperienceProfilePage.primaryColor),
         ),
         title: Text(
           section.title,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 14,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Text(
             section.subtitle,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Colors.black54,
-            ),
+            style: const TextStyle(fontSize: 12, color: Colors.black54),
           ),
         ),
         trailing: const Icon(
@@ -230,10 +212,7 @@ class ExperienceSectionCard extends StatelessWidget {
 class ExperienceDetailPage extends StatelessWidget {
   final ExperienceSection section;
 
-  const ExperienceDetailPage({
-    super.key,
-    required this.section,
-  });
+  const ExperienceDetailPage({super.key, required this.section});
 
   @override
   Widget build(BuildContext context) {
@@ -280,10 +259,7 @@ class ExperienceDetailPage extends StatelessWidget {
               Text(
                 section.subtitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.black54,
-                  fontSize: 14,
-                ),
+                style: const TextStyle(color: Colors.black54, fontSize: 14),
               ),
               const SizedBox(height: 24),
               const Icon(
@@ -302,8 +278,8 @@ class ExperienceDetailPage extends StatelessWidget {
               const SizedBox(height: 8),
               const Text(
                 'Tajriba ma’lumotlari tegishli faoliyat '
-                    'boshlanganidan va kerakli ma’lumotlar '
-                    'kiritilganidan so‘ng shu yerda ko‘rinadi.',
+                'boshlanganidan va kerakli ma’lumotlar '
+                'kiritilganidan so‘ng shu yerda ko‘rinadi.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Colors.black45,

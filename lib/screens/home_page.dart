@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,8 +19,7 @@ class _HomePageState extends State<HomePage> {
   String studentName = 'Azizbek';
   String searchQuery = '';
 
-  final TextEditingController searchController =
-  TextEditingController();
+  final TextEditingController searchController = TextEditingController();
 
   Set<String> selectedCategories = {};
   Set<String> selectedTopics = {};
@@ -84,7 +82,7 @@ class _HomePageState extends State<HomePage> {
       category: 'Dasturlash va IT',
       keywords: ['python', 'flutter', 'dasturlash', 'it'],
       details:
-      'Dasturlashning asosiy tushunchalarini o‘rganing. '
+          'Dasturlashning asosiy tushunchalarini o‘rganing. '
           'Oddiy kodlar, o‘zgaruvchilar va amaliy mashqlar '
           'orqali dasturlash olamiga ilk qadam qo‘ying.',
     ),
@@ -97,7 +95,7 @@ class _HomePageState extends State<HomePage> {
       category: 'Matematika va mantiq',
       keywords: ['matematika', 'algebra', 'mantiq', 'geometriya'],
       details:
-      'Matematik fikrlashni rivojlantiring. '
+          'Matematik fikrlashni rivojlantiring. '
           'Qiziqarli masalalar va mantiqiy topshiriqlar '
           'orqali bilimlaringizni mustahkamlang.',
     ),
@@ -110,7 +108,7 @@ class _HomePageState extends State<HomePage> {
       category: 'Muhandislik va texnika',
       keywords: ['robot', 'robototexnika', 'elektronika'],
       details:
-      'Robotlar qanday ishlashini o‘rganing. '
+          'Robotlar qanday ishlashini o‘rganing. '
           'Muhandislik fikrlashi va texnik ijodkorlikni '
           'rivojlantiring.',
     ),
@@ -123,7 +121,7 @@ class _HomePageState extends State<HomePage> {
       category: 'San’at va dizayn',
       keywords: ['dizayn', 'rasm', 'ui/ux', 'ijod'],
       details:
-      'Ranglar, shakllar va kompozitsiya bilan ishlashni '
+          'Ranglar, shakllar va kompozitsiya bilan ishlashni '
           'o‘rganing. O‘z ijodiy g‘oyalaringizni namoyish eting.',
     ),
   ];
@@ -146,11 +144,10 @@ class _HomePageState extends State<HomePage> {
         studentName = 'Azizbek';
       }
 
-      selectedCategories =
-          (prefs.getStringList('interestCategories') ?? []).toSet();
+      selectedCategories = (prefs.getStringList('interestCategories') ?? [])
+          .toSet();
 
-      selectedTopics =
-          (prefs.getStringList('interestTopics') ?? []).toSet();
+      selectedTopics = (prefs.getStringList('interestTopics') ?? []).toSet();
 
       customInterest = prefs.getString('customInterest') ?? '';
 
@@ -192,8 +189,9 @@ class _HomePageState extends State<HomePage> {
     for (final topic in selectedTopics) {
       final value = topic.toLowerCase();
 
-      if (course.keywords.any((keyword) =>
-      value.contains(keyword) || keyword.contains(value))) {
+      if (course.keywords.any(
+        (keyword) => value.contains(keyword) || keyword.contains(value),
+      )) {
         score += 3;
       }
     }
@@ -203,8 +201,9 @@ class _HomePageState extends State<HomePage> {
         score += 2;
       }
 
-      if (course.keywords.any((keyword) =>
-          category.toLowerCase().contains(keyword))) {
+      if (course.keywords.any(
+        (keyword) => category.toLowerCase().contains(keyword),
+      )) {
         score += 1;
       }
     }
@@ -231,8 +230,9 @@ class _HomePageState extends State<HomePage> {
           course.keywords.any(matchesSearch);
     }).toList();
 
-    result.sort((a, b) =>
-        recommendationScore(b).compareTo(recommendationScore(a)));
+    result.sort(
+      (a, b) => recommendationScore(b).compareTo(recommendationScore(a)),
+    );
 
     return result;
   }
@@ -247,9 +247,7 @@ class _HomePageState extends State<HomePage> {
           padding: const EdgeInsets.all(22),
           decoration: const BoxDecoration(
             color: Color(0xFFF6F8FC),
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(24),
-            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: SafeArea(
             child: Column(
@@ -285,37 +283,35 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 12),
                 const Text(
                   'Bu yo‘nalish bo‘yicha qiziqarli bilimlar va '
-                      'mashg‘ulotlar tez orada shu yerda jamlanadi.',
+                  'mashg‘ulotlar tez orada shu yerda jamlanadi.',
                   style: TextStyle(fontSize: 14, height: 1.5),
                 ),
                 const SizedBox(height: 18),
                 const Text(
                   'Sizga mos kurslar',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
                 ...courses
-                    .where((course) =>
-                course.category == category.title ||
-                    course.keywords.any((keyword) =>
-                        category.keywords.contains(keyword)))
+                    .where(
+                      (course) =>
+                          course.category == category.title ||
+                          course.keywords.any(
+                            (keyword) => category.keywords.contains(keyword),
+                          ),
+                    )
                     .map(
                       (course) => ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(course.icon, color: primaryColor),
-                    title: Text(localizedCourseTitle(course)),
-                    subtitle: Text(
-                      localizedCourseDescription(course),
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(course.icon, color: primaryColor),
+                        title: Text(localizedCourseTitle(course)),
+                        subtitle: Text(localizedCourseDescription(course)),
+                        onTap: () {
+                          Navigator.pop(context);
+                          openCourse(course);
+                        },
+                      ),
                     ),
-                    onTap: () {
-                      Navigator.pop(context);
-                      openCourse(course);
-                    },
-                  ),
-                ),
                 const SizedBox(height: 10),
               ],
             ),
@@ -333,19 +329,12 @@ class _HomePageState extends State<HomePage> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
-          icon: Icon(
-            course.icon,
-            color: primaryColor,
-            size: 42,
-          ),
+          icon: Icon(course.icon, color: primaryColor, size: 42),
           title: Text(
             localizedCourseTitle(course),
             textAlign: TextAlign.center,
           ),
-          content: Text(
-            course.details,
-            textAlign: TextAlign.center,
-          ),
+          content: Text(course.details, textAlign: TextAlign.center),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
@@ -358,7 +347,7 @@ class _HomePageState extends State<HomePage> {
                   const SnackBar(
                     content: Text(
                       'Bu kurs hozircha demo rejimda. '
-                          'Darslar keyingi bosqichda qo‘shiladi.',
+                      'Darslar keyingi bosqichda qo‘shiladi.',
                     ),
                   ),
                 );
@@ -391,10 +380,7 @@ class _HomePageState extends State<HomePage> {
                 SizedBox(height: 12),
                 Text(
                   'Bildirishnomalar',
-                  style: TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
                 ),
                 SizedBox(height: 8),
                 Text(
@@ -420,9 +406,7 @@ class _HomePageState extends State<HomePage> {
     final colors = Theme.of(context).colorScheme;
 
     if (isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     final displayedCategories = visibleCategories;
@@ -454,7 +438,7 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(width: 12),
                   const Expanded(
                     child: Text(
-                      'BilimHub',
+                      'Lumio',
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
@@ -473,16 +457,14 @@ class _HomePageState extends State<HomePage> {
 
               Text(
                 '${AppLocalizations.text('hello')} $studentName',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(color: colors.onSurfaceVariant),
               ),
               const SizedBox(height: 7),
               Text(
                 AppLocalizations.text('learn_today'),
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 20),
@@ -499,14 +481,14 @@ class _HomePageState extends State<HomePage> {
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: searchQuery.isNotEmpty
                       ? IconButton(
-                    onPressed: () {
-                      searchController.clear();
-                      setState(() {
-                        searchQuery = '';
-                      });
-                    },
-                    icon: const Icon(Icons.close_rounded),
-                  )
+                          onPressed: () {
+                            searchController.clear();
+                            setState(() {
+                              searchQuery = '';
+                            });
+                          },
+                          icon: const Icon(Icons.close_rounded),
+                        )
                       : null,
                   filled: true,
                   fillColor: colors.surface,
@@ -526,10 +508,7 @@ class _HomePageState extends State<HomePage> {
                   padding: const EdgeInsets.all(22),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [
-                        Color(0xFF3468F5),
-                        Color(0xFF638BFA),
-                      ],
+                      colors: [Color(0xFF3468F5), Color(0xFF638BFA)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -581,8 +560,7 @@ class _HomePageState extends State<HomePage> {
                   itemCount: displayedCategories.length,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
@@ -604,8 +582,8 @@ class _HomePageState extends State<HomePage> {
 
               SectionHeader(
                 title: AppLocalizations.text('recommended_courses'),
-                subtitle: selectedTopics.isNotEmpty ||
-                    selectedCategories.isNotEmpty
+                subtitle:
+                    selectedTopics.isNotEmpty || selectedCategories.isNotEmpty
                     ? 'Qiziqishlaringiz asosida tavsiyalar'
                     : AppLocalizations.text('interesting_for_you'),
               ),
@@ -620,8 +598,7 @@ class _HomePageState extends State<HomePage> {
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: displayedCourses.length,
-                    separatorBuilder: (_, _) =>
-                    const SizedBox(width: 12),
+                    separatorBuilder: (_, _) => const SizedBox(width: 12),
                     itemBuilder: (context, index) {
                       final course = displayedCourses[index];
 

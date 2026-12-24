@@ -1,6 +1,6 @@
-# bilimhub
+# Lumio
 
-A new Flutter project.
+Lumio — Learn. Discover. Grow.
 
 ## Getting Started
 

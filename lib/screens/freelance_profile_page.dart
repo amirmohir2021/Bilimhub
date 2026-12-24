@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class FreelanceProfilePage extends StatelessWidget {
@@ -70,11 +69,7 @@ class FreelanceProfilePage extends StatelessWidget {
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.handshake_rounded,
-                  color: Colors.white,
-                  size: 32,
-                ),
+                Icon(Icons.handshake_rounded, color: Colors.white, size: 32),
                 SizedBox(height: 12),
                 Text(
                   'Mustaqil faoliyat va hamkorlik',
@@ -87,8 +82,8 @@ class FreelanceProfilePage extends StatelessWidget {
                 SizedBox(height: 7),
                 Text(
                   'Buyurtmalar, loyihalar, mijozlar fikri va '
-                      'daromadlar haqidagi ma’lumotlar shu yerda '
-                      'jamlanadi.',
+                  'daromadlar haqidagi ma’lumotlar shu yerda '
+                  'jamlanadi.',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 13,
@@ -100,15 +95,13 @@ class FreelanceProfilePage extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           ...sections.map(
-                (section) => FreelanceSectionCard(
+            (section) => FreelanceSectionCard(
               section: section,
               onTap: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => FreelanceDetailPage(
-                      section: section,
-                    ),
+                    builder: (_) => FreelanceDetailPage(section: section),
                   ),
                 );
               },
@@ -120,25 +113,20 @@ class FreelanceProfilePage extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: const Color(0xFFE5EAF3),
-              ),
+              border: Border.all(color: const Color(0xFFE5EAF3)),
             ),
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.security_rounded,
-                  color: primaryColor,
-                ),
+                Icon(Icons.security_rounded, color: primaryColor),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'Freelance faoliyati va daromadlar haqidagi '
-                        'ma’lumotlar maxfiyligi himoya qilinadi. '
-                        'Voyaga yetmagan foydalanuvchilar uchun '
-                        'yoshga mos xavfsizlik va ota-ona roziligi '
-                        'talablari hisobga olinadi.',
+                    'ma’lumotlar maxfiyligi himoya qilinadi. '
+                    'Voyaga yetmagan foydalanuvchilar uchun '
+                    'yoshga mos xavfsizlik va ota-ona roziligi '
+                    'talablari hisobga olinadi.',
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.black54,
@@ -185,15 +173,10 @@ class FreelanceSectionCard extends StatelessWidget {
       color: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(15),
-        side: const BorderSide(
-          color: Color(0xFFE8ECF3),
-        ),
+        side: const BorderSide(color: Color(0xFFE8ECF3)),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 7,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         leading: Container(
           width: 46,
           height: 46,
@@ -201,26 +184,17 @@ class FreelanceSectionCard extends StatelessWidget {
             color: const Color(0xFFEAF0FF),
             borderRadius: BorderRadius.circular(13),
           ),
-          child: Icon(
-            section.icon,
-            color: FreelanceProfilePage.primaryColor,
-          ),
+          child: Icon(section.icon, color: FreelanceProfilePage.primaryColor),
         ),
         title: Text(
           section.title,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 14,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Text(
             section.subtitle,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Colors.black54,
-            ),
+            style: const TextStyle(fontSize: 12, color: Colors.black54),
           ),
         ),
         trailing: const Icon(
@@ -237,10 +211,7 @@ class FreelanceSectionCard extends StatelessWidget {
 class FreelanceDetailPage extends StatelessWidget {
   final FreelanceSection section;
 
-  const FreelanceDetailPage({
-    super.key,
-    required this.section,
-  });
+  const FreelanceDetailPage({super.key, required this.section});
 
   @override
   Widget build(BuildContext context) {
@@ -249,9 +220,7 @@ class FreelanceDetailPage extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           section.title,
-          style: const TextStyle(
-            fontWeight: FontWeight.w700,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black87,
@@ -289,10 +258,7 @@ class FreelanceDetailPage extends StatelessWidget {
               Text(
                 section.subtitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.black54,
-                  fontSize: 14,
-                ),
+                style: const TextStyle(color: Colors.black54, fontSize: 14),
               ),
               const SizedBox(height: 24),
               const Icon(
@@ -311,8 +277,8 @@ class FreelanceDetailPage extends StatelessWidget {
               const SizedBox(height: 8),
               const Text(
                 'Faoliyatingizga oid ma’lumotlar '
-                    'kiritilgandan va tegishli tekshiruvlardan '
-                    'o‘tgandan so‘ng shu yerda ko‘rinadi.',
+                'kiritilgandan va tegishli tekshiruvlardan '
+                'o‘tgandan so‘ng shu yerda ko‘rinadi.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Colors.black45,

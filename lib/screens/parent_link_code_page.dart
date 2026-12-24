@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,16 +8,14 @@ class ParentLinkCodePage extends StatefulWidget {
   const ParentLinkCodePage({super.key});
 
   @override
-  State<ParentLinkCodePage> createState() =>
-      _ParentLinkCodePageState();
+  State<ParentLinkCodePage> createState() => _ParentLinkCodePageState();
 }
 
 class _ParentLinkCodePageState extends State<ParentLinkCodePage> {
   static const Color primaryColor = Color(0xFF3468F5);
   static const String codeKey = 'bilimhub_family_link_code';
 
-  final TextEditingController codeController =
-  TextEditingController();
+  final TextEditingController codeController = TextEditingController();
 
   bool isChecking = false;
 
@@ -27,9 +24,7 @@ class _ParentLinkCodePageState extends State<ParentLinkCodePage> {
 
     if (code.length != 6) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Iltimos, 6 xonali kodni kiriting.'),
-        ),
+        const SnackBar(content: Text('Iltimos, 6 xonali kodni kiriting.')),
       );
       return;
     }
@@ -51,9 +46,7 @@ class _ParentLinkCodePageState extends State<ParentLinkCodePage> {
       if (savedCode == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(
-              'Farzand hisobida hali kod yaratilmagan.',
-            ),
+            content: Text('Farzand hisobida hali kod yaratilmagan.'),
           ),
         );
         return;
@@ -61,9 +54,7 @@ class _ParentLinkCodePageState extends State<ParentLinkCodePage> {
 
       if (code != savedCode) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Kod noto‘g‘ri. Qayta tekshiring.'),
-          ),
+          const SnackBar(content: Text('Kod noto‘g‘ri. Qayta tekshiring.')),
         );
         return;
       }
@@ -71,8 +62,7 @@ class _ParentLinkCodePageState extends State<ParentLinkCodePage> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) =>
-          const FamilyLinkConfirmationPage(),
+          builder: (context) => const FamilyLinkConfirmationPage(),
         ),
       );
     } catch (_) {
@@ -83,9 +73,7 @@ class _ParentLinkCodePageState extends State<ParentLinkCodePage> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Kodni tekshirishda xatolik yuz berdi.'),
-        ),
+        const SnackBar(content: Text('Kodni tekshirishda xatolik yuz berdi.')),
       );
     }
   }
@@ -117,20 +105,14 @@ class _ParentLinkCodePageState extends State<ParentLinkCodePage> {
           const Text(
             'Farzandingizni bog‘lang',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 23,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           const Text(
-            'Farzandingizning BilimHub hisobida '
-                'yaratilgan 6 xonali kodni kiriting.',
+            'Farzandingizning Lumio hisobida '
+            'yaratilgan 6 xonali kodni kiriting.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.grey,
-              height: 1.5,
-            ),
+            style: TextStyle(color: Colors.grey, height: 1.5),
           ),
           const SizedBox(height: 30),
           Container(
@@ -144,19 +126,14 @@ class _ParentLinkCodePageState extends State<ParentLinkCodePage> {
               children: [
                 const Text(
                   'Bog‘lash kodi',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 16,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
                 ),
                 const SizedBox(height: 14),
                 TextField(
                   controller: codeController,
                   keyboardType: TextInputType.number,
                   maxLength: 6,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                  ],
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 25,
@@ -182,9 +159,7 @@ class _ParentLinkCodePageState extends State<ParentLinkCodePage> {
                     onPressed: isChecking ? null : checkCode,
                     icon: const Icon(Icons.link_rounded),
                     label: Text(
-                      isChecking
-                          ? 'Tekshirilmoqda...'
-                          : 'Kodni tekshirish',
+                      isChecking ? 'Tekshirilmoqda...' : 'Kodni tekshirish',
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: primaryColor,
@@ -208,17 +183,14 @@ class _ParentLinkCodePageState extends State<ParentLinkCodePage> {
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.security_rounded,
-                  color: primaryColor,
-                ),
+                Icon(Icons.security_rounded, color: primaryColor),
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Kod hozircha ushbu qurilmada saqlangan '
-                        'ma’lumot bilan tekshiriladi. Haqiqiy '
-                        'hisoblararo bog‘lash uchun server '
-                        'tizimi kerak bo‘ladi.',
+                    'ma’lumot bilan tekshiriladi. Haqiqiy '
+                    'hisoblararo bog‘lash uchun server '
+                    'tizimi kerak bo‘ladi.',
                     style: TextStyle(fontSize: 13),
                   ),
                 ),

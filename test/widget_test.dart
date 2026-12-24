@@ -1,7 +1,6 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:bilimhub/app/bilimhub_app.dart';
+import 'package:lumio/app/lumio_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -17,13 +16,21 @@ void main() {
     });
   });
 
-  testWidgets('BilimHub bosh sahifasi ochiladi', (WidgetTester tester) async {
-    await tester.pumpWidget(const BilimHubApp());
-
-    // SharedPreferences ma'lumotlari yuklanishini kutamiz.
+  testWidgets('Lumio demo rejimidan bosh sahifaga o‘tadi', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const LumioApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('BilimHub'), findsOneWidget);
+    // Dastlab demo sahifasi ochilishi kerak.
+    expect(find.text('Lumio'), findsOneWidget);
+    expect(find.text('Demo rejimida davom etish'), findsOneWidget);
+
+    // Demo rejimiga kiramiz.
+    await tester.tap(find.text('Demo rejimida davom etish'));
+    await tester.pumpAndSettle();
+
+    // Asosiy sahifa va navigatsiya tekshiriladi.
     expect(find.text('Bosh sahifa'), findsOneWidget);
     expect(find.text('Kashfiyot'), findsOneWidget);
     expect(find.text('Hamjamiyat'), findsOneWidget);

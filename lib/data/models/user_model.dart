@@ -1,4 +1,3 @@
-
 import 'user_role.dart';
 
 class UserModel {
@@ -54,10 +53,8 @@ class UserModel {
           : DateTime.parse(json['birthDate'] as String),
       roles: (json['roles'] as List<dynamic>)
           .map(
-            (role) => UserRole.values.firstWhere(
-              (item) => item.name == role,
-        ),
-      )
+            (role) => UserRole.values.firstWhere((item) => item.name == role),
+          )
           .toList(),
       createdAt: DateTime.parse(json['createdAt'] as String),
       isActive: json['isActive'] as bool? ?? true,

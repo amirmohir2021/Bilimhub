@@ -1,10 +1,9 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:bilimhub/data/models/user_model.dart';
-import 'package:bilimhub/data/models/user_role.dart';
-import 'package:bilimhub/data/repositories/local_user_repository.dart';
+import 'package:lumio/data/models/user_model.dart';
+import 'package:lumio/data/models/user_role.dart';
+import 'package:lumio/data/repositories/local_user_repository.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -41,9 +40,7 @@ void main() {
   test('Foydalanuvchi ma’lumotlarini yangilash', () async {
     await repository.saveUser(testUser);
 
-    final updatedUser = testUser.copyWith(
-      firstName: 'Hasan',
-    );
+    final updatedUser = testUser.copyWith(firstName: 'Hasan');
 
     await repository.updateUser(updatedUser);
 

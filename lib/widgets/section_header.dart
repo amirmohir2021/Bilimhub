@@ -1,15 +1,10 @@
-
 import 'package:flutter/material.dart';
 
 class SectionHeader extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  const SectionHeader({
-    super.key,
-    required this.title,
-    required this.subtitle,
-  });
+  const SectionHeader({super.key, required this.title, required this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -27,10 +22,7 @@ class SectionHeader extends StatelessWidget {
         const SizedBox(height: 5),
         Text(
           subtitle,
-          style: const TextStyle(
-            fontSize: 13,
-            color: Color(0xFF8792A5),
-          ),
+          style: const TextStyle(fontSize: 13, color: Color(0xFF8792A5)),
         ),
       ],
     );

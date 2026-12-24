@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../core/localization/app_localizations.dart';
@@ -43,27 +42,21 @@ class SimplePage extends StatelessWidget {
                       color: colors.primaryContainer,
                       borderRadius: BorderRadius.circular(28),
                     ),
-                    child: Icon(
-                      icon,
-                      size: 52,
-                      color: colors.primary,
-                    ),
+                    child: Icon(icon, size: 52, color: colors.primary),
                   ),
                   const SizedBox(height: 24),
                   Text(
                     AppLocalizations.text(titleKey),
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: Theme.of(context).textTheme.headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   Text(
                     AppLocalizations.text(subtitleKey),
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
+                    style: Theme.of(context).textTheme.bodyLarge
+                        ?.copyWith(color: colors.onSurfaceVariant),
                   ),
                 ],
               ),
